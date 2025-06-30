@@ -27,11 +27,11 @@ export default function StatsSection() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-white mb-4">
-            Trusted by Thousands
+           ბევრის მიერ სანდო
           </h2>
           <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-            Our platform has processed millions of transactions and helped 
-            businesses of all sizes grow their financial operations.
+            ჩვენმა პლატფორმამ დაამუშავა ტრანზაქციები 
+            და დაეხმარა ადამიანებს მათი ინტერესების დაცვაში
           </p>
         </div>
         

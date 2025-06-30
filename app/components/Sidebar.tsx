@@ -99,7 +99,7 @@ export default function Sidebar() {
 
             {/* Quick Actions */}
             <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">Quick Actions</h3>
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">სწრაფი მოქმედებები</h3>
               <div className="space-y-2">
                 <button className="w-full text-left p-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
                   <div className="flex items-center space-x-2">

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "QuickCash - Fast & Secure Cash Management",
+  title: "SportsX",
   description: "Streamline your financial operations with our cutting-edge platform. Manage transactions, track expenses, and grow your business with confidence.",
 };
 
