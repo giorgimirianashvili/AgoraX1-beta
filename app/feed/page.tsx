@@ -20,6 +20,14 @@ const generateMockProducts = (count: number) => {
   }));
 };
 
+// interface Product {
+//   id: number;
+//   title: string;
+//   description: string;
+//   price: number;
+//   image: string;
+// }
+
 export default function FeedPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -28,39 +36,64 @@ export default function FeedPage() {
 
   // Load initial products
   useEffect(() => {
-    loadProducts();
+    async function fetchfuckassproducts(){
+      fetch('/api/products')
+      .then(res => res.json())
+      .then(data => {
+        let productsArray = [];
+        if (Array.isArray(data)) {
+          console.log(data);
+          productsArray = data;
+        } else if (Array.isArray(data)) {
+          console.log(data);
+          productsArray = data;
+        } else if (typeof data === 'object' && data !== null) {
+          console.log(data);
+          // fallback: flatten all values if they're arrays
+          productsArray = Object.values(data).flat();
+        }
+        setProducts(Object.entries(data));
+        setLoading(false);
+        // setProducts([]);
+      })
+      .catch(err => {
+        console.log('err', err);
+      })
+    }
+    fetchfuckassproducts();
+    console.log('fuckass', products[0]);
   }, []);
 
-  const loadProducts = async () => {
-    if (loading || !hasMore) return;
+  // const loadProducts = async () => {
+  //   if (loading || !hasMore) return;
     
-    setLoading(true);
+  //   setLoading(true);
     
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  //   // Simulate API call delay
+  //   await new Promise(resolve => setTimeout(resolve, 1000));
     
-    const newProducts = generateMockProducts(12);
+  //   const newProducts = generateMockProducts(12);
     
-    if (page >= 5) { // Limit to 5 pages for demo
-      setHasMore(false);
-    }
+  //   if (page >= 5) { // Limit to 5 pages for demo
+  //     setHasMore(false);
+  //   }
     
-    setProducts(prev => [...prev, ...newProducts]);
-    setPage(prev => prev + 1);
-    setLoading(false);
-  };
+  //   setProducts(prev => [...prev, ...newProducts]);
+  //   setPage(prev => prev + 1);
+  //   setLoading(false);
+  // };
 
-  // Infinite scroll handler
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight - 1000) {
-        loadProducts();
-      }
-    };
+  // // Infinite scroll handler
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight - 1000) {
+  //       loadProducts();
+  //     }
+  //   };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [loading, hasMore]);
+  //   window.addEventListener('scroll', handleScroll);
+  //   return () => window.removeEventListener('scroll', handleScroll);
+  // }, [loading, hasMore]);
 
   return (
     <div className="min-h-screen bg-gray-50">

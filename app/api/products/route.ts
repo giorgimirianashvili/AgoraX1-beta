@@ -25,15 +25,31 @@ export async function GET(request: NextRequest) {
   const idParam = searchParams.get('id');
   const id = idParam ? parseInt(idParam) : null;
 
-  if (!id) {
-    return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
+  const products0: [] = await fetch('http://localhost:3000/products')
+    .then(res => res.json()).then(data => {
+      console.log('data 1', Object.entries(data));
+      return data;
+    })
+    .catch(err => {
+      console.log('err', err);
+      return null;
+    });
+
+
+  if (!products0) {
+    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
+
+  // if (!id) {
+  //   return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
+  // }
 
   const product = mockProducts.find((p) => p.id === id);
 
-  if (!product) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
-  }
+  // if (!product) {
+  //   return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+  // }
 
-  return NextResponse.json({ product });
+  return NextResponse.json(products0);
+
 } 
