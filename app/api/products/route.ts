@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ProductDto } from '@/shared/dto0.dto';
 
 // Mock product data with images
 const mockProducts = [
@@ -23,9 +24,9 @@ const mockProducts = [
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const idParam = searchParams.get('id');
-  const id = idParam ? parseInt(idParam) : null;
+  // const id = idParam ? parseInt(idParam) : null;
 
-  const products0: [] = await fetch('http://localhost:3000/products')
+  const products0: ProductDto[] = await fetch('http://localhost:3000/products')
     .then(res => res.json()).then(data => {
       console.log('data 1', Object.entries(data));
       return data;
@@ -35,21 +36,23 @@ export async function GET(request: NextRequest) {
       return null;
     });
 
+    
+    if (!products0) {
+      return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
+    }
+    
+    if (!idParam) {
+      return NextResponse.json(products0);
+    }
+    // console.log('id',parseInt(idParam));
 
-  if (!products0) {
-    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
+  const product: ProductDto | undefined = products0.find((p) => p.id === idParam);
+
+  if (product === undefined) {
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
   }
 
-  // if (!id) {
-  //   return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
-  // }
-
-  const product = mockProducts.find((p) => p.id === id);
-
-  // if (!product) {
-  //   return NextResponse.json({ error: 'Product not found' }, { status: 404 });
-  // }
-
-  return NextResponse.json(products0);
+  console.log('product', product);
+  return NextResponse.json(JSON.parse(JSON.stringify(product)));
 
 } 

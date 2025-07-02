@@ -20,16 +20,20 @@ const generateMockProducts = (count: number) => {
   }));
 };
 
-// interface Product {
-//   id: number;
-//   title: string;
-//   description: string;
-//   price: number;
-//   image: string;
-// }
+interface Product {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  image: string;
+  category: string;
+  best_selling: boolean;
+  rating: string;
+  reviews: number;
+}
 
 export default function FeedPage() {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
@@ -52,7 +56,7 @@ export default function FeedPage() {
           // fallback: flatten all values if they're arrays
           productsArray = Object.values(data).flat();
         }
-        setProducts(Object.entries(data));
+        setProducts(data);
         setLoading(false);
         // setProducts([]);
       })
@@ -61,7 +65,7 @@ export default function FeedPage() {
       })
     }
     fetchfuckassproducts();
-    console.log('fuckass', products[0]);
+    // console.log('fuckass', products[0]);
   }, []);
 
   // const loadProducts = async () => {
@@ -129,7 +133,7 @@ export default function FeedPage() {
                   <div className="relative h-48 bg-gray-200">
                     <img
                       src={product.image}
-                      alt={product.title}
+                      alt={product.name}
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />
@@ -146,7 +150,7 @@ export default function FeedPage() {
                   {/* Product Info */}
                   <div className="p-4">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
-                      {product.title}
+                      {product.name}
                     </h3>
                     <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                       {product.description}
