@@ -8,4 +8,5 @@ export interface ProductDto {
     best_selling: boolean;
     rating: string;
     reviews: number;
+    createdAt: Date;
 }

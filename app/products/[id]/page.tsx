@@ -1,21 +1,12 @@
 "use client"
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-
-// Define the Product type
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  image: string;
-  createdAt: string;
-}
+import { ProductDto } from '@/shared/dto0.dto';
 
 export default function ProductPage() {
   const params = useParams();
   const { id } = params;
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<ProductDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,7 +21,8 @@ export default function ProductPage() {
           setError(data.error);
           setProduct(null);
         } else {
-          setProduct(data.product);
+          setProduct(data);
+          console.log('product 0', data);
         }
       })
       .catch(() => setError('Network error'))
