@@ -22,7 +22,7 @@ export default function Home() {
         </main>
         
         {/* Sidebar */}
-        <Sidebar />
+        {/* <Sidebar /> */}
       </div>
     </div>
   );

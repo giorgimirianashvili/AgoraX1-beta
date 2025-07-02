@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HeroSection() {
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 py-20 px-6">
@@ -11,12 +13,12 @@ export default function HeroSection() {
          აღჭურვილობის შესყიდვისა და გაყიდვის ბაზრის შეთავაზებით. 
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors shadow-lg hover:shadow-xl">
+          <Link href="/login" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors shadow-lg hover:shadow-xl cursor-pointer">
             ყიდი?
-          </button>
-          <button className="border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors">
+          </Link>
+          <Link href="/login" className="border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors cursor-pointer">
             ყიდულობ?
-          </button>
+          </Link>
         </div>
       </div>
     </div>

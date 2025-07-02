@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
+import Link from 'next/link';
 
 // Mock product data - replace with actual API call
 const generateMockProducts = (count: number) => {
@@ -146,9 +147,9 @@ export default function FeedPage() {
                       <span className="text-2xl font-bold text-blue-600">
                         ${product.price}
                       </span>
-                      <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                      <Link href={`/products/${product.id}`} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                         View Details
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
