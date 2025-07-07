@@ -1,58 +1,85 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { ProductDto } from '@/shared/dto0.dto';
+import { NextRequest, NextResponse } from "next/server";
+import { ProductDto } from "@/shared/dto0.dto";
 
 // Mock product data with images
-const mockProducts = [
-  {
-    id: 1,
-    name: 'Product 1',
-    description: 'Description for product 1',
-    price: 100,
-    image: 'https://picsum.photos/400/300?random=1',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 2,
-    name: 'Product 2',
-    description: 'Description for product 2',
-    price: 200,
-    image:  'https://picsum.photos/400/300?random=2',
-    createdAt: new Date().toISOString(),
-  },
-];
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const idParam = searchParams.get('id');
+  const idParam = searchParams.get("id");
+  // console.log(idParam)
   // const id = idParam ? parseInt(idParam) : null;
 
-  const products0: ProductDto[] = await fetch('http://localhost:3000/products')
-    .then(res => res.json()).then(data => {
-      console.log('data 1', Object.entries(data));
-      return data;
+  //! I should add try catch for this:
+  const products0: ProductDto[] = await fetch("http://localhost:3000/products")
+    .then((res) => res.json())
+    .then((data) => {
+      console.log("data 1", Object.entries(data.response));
+      return data.response;
     })
-    .catch(err => {
-      console.log('err', err);
+    .catch((err) => {
+      console.log("err", err);
       return null;
     });
 
-    
-    if (!products0) {
-      return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
-    }
-    
-    if (!idParam) {
-      return NextResponse.json(products0);
-    }
-    // console.log('id',parseInt(idParam));
+  console.log("product3", products0[0]);
 
-  const product: ProductDto | undefined = products0.find((p) => p.id === idParam);
+  // console.log('products01', products0)
 
-  if (product === undefined) {
-    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+  if (!products0) {
+    return NextResponse.json(
+      { error: "Failed to fetch products" },
+      { status: 500 },
+    );
   }
 
-  console.log('product', product);
-  return NextResponse.json(JSON.parse(JSON.stringify(product)));
+  if (!idParam) {
+    return NextResponse.json(products0);
+  }
+  // console.log('id',parseInt(idParam));
 
-} 
+  const product: ProductDto | undefined = products0.find(
+    (p) => p.id === idParam,
+  );
+
+  if (product === undefined) {
+    return NextResponse.json({ error: "Product not found" }, { status: 404 });
+  }
+
+  console.log("product02", product);
+  return NextResponse.json(JSON.parse(JSON.stringify(product)));
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { name, description, price, image } = body;
+    if (!name || !description || !price || !image) {
+      return NextResponse.json(
+        { error: "Missing required fields" },
+        { status: 400 },
+      );
+    }
+    const newProduct = {
+      name,
+      description,
+      price,
+      image,
+      owner: "someone",
+      createdAt: new Date().toISOString(),
+    };
+
+    const res0 = await fetch("http://localhost:3000/products", {
+      method: "POST",
+      body: JSON.stringify(newProduct),
+    });
+    const data0 = await res0.json();
+    console.log("data0", data0);
+    // In a real app, you would save to a database. Here, we just push to the mock array.
+    return NextResponse.json(newProduct, { status: 201 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: "Invalid JSON or server error" },
+      { status: 400 },
+    );
+  }
+}

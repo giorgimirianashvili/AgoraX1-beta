@@ -3,23 +3,23 @@ export default function StatsSection() {
     {
       number: "10M+",
       label: "Transactions Processed",
-      description: "Secure and fast payment processing"
+      description: "Secure and fast payment processing",
     },
     {
       number: "50K+",
       label: "Active Users",
-      description: "Trusted by businesses worldwide"
+      description: "Trusted by businesses worldwide",
     },
     {
       number: "99.9%",
       label: "Uptime",
-      description: "Reliable service you can count on"
+      description: "Reliable service you can count on",
     },
     {
       number: "$2B+",
       label: "Volume Processed",
-      description: "Billions in transactions handled"
-    }
+      description: "Billions in transactions handled",
+    },
   ];
 
   return (
@@ -27,14 +27,14 @@ export default function StatsSection() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-white mb-4">
-           ბევრის მიერ სანდო
+            ბევრის მიერ სანდო
           </h2>
           <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-            ჩვენმა პლატფორმამ დაამუშავა ტრანზაქციები 
-            და დაეხმარა ადამიანებს მათი ინტერესების დაცვაში
+            ჩვენმა პლატფორმამ დაამუშავა ტრანზაქციები და დაეხმარა ადამიანებს მათი
+            ინტერესების დაცვაში
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {stats.map((stat, index) => (
             <div key={index} className="text-center">
@@ -44,13 +44,11 @@ export default function StatsSection() {
               <div className="text-lg font-semibold text-blue-100 mb-2">
                 {stat.label}
               </div>
-              <div className="text-sm text-blue-200">
-                {stat.description}
-              </div>
+              <div className="text-sm text-blue-200">{stat.description}</div>
             </div>
           ))}
         </div>
       </div>
     </div>
   );
-} 
+}

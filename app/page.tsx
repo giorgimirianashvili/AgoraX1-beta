@@ -1,16 +1,16 @@
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import HeroSection from './components/HeroSection';
-import FeaturesSection from './components/FeaturesSection';
-import StatsSection from './components/StatsSection';
-import CTASection from './components/CTASection';
+import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import HeroSection from "./components/HeroSection";
+import FeaturesSection from "./components/FeaturesSection";
+import StatsSection from "./components/StatsSection";
+import CTASection from "./components/CTASection";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
       <Navbar />
-      
+
       {/* Main Layout */}
       <div className="flex">
         {/* Main Content */}
@@ -20,7 +20,7 @@ export default function Home() {
           <StatsSection />
           <CTASection />
         </main>
-        
+
         {/* Sidebar */}
         {/* <Sidebar /> */}
       </div>
