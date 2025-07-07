@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
-import Sidebar from '../components/Sidebar';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
+import Link from "next/link";
 
 // Mock product data - replace with actual API call
 const generateMockProducts = (count: number) => {
@@ -13,7 +13,9 @@ const generateMockProducts = (count: number) => {
     description: `This is a sample product description for product ${index + 1}. It showcases the product features and benefits.`,
     price: Math.floor(Math.random() * 1000) + 100,
     image: `https://picsum.photos/400/300?random=${index + 1}`,
-    category: ['ველოსიპედი', 'ლაშქრობა', 'კვადროციკლი', 'თხილამურები'][Math.floor(Math.random() * 4)],
+    category: ["ველოსიპედი", "ლაშქრობა", "კვადროციკლი", "თხილამურები"][
+      Math.floor(Math.random() * 4)
+    ],
     rating: (Math.random() * 2 + 3).toFixed(1),
     reviews: Math.floor(Math.random() * 500) + 10,
     best_selling: [true, false][Math.floor(Math.random() * 2)],
@@ -21,15 +23,17 @@ const generateMockProducts = (count: number) => {
 };
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   description: string;
   price: number;
-  image: string;
+  images: string[];
   category: string;
   best_selling: boolean;
   rating: string;
+  identifier: string;
   reviews: number;
+  createdAt: Date;
 }
 
 export default function FeedPage() {
@@ -40,48 +44,51 @@ export default function FeedPage() {
 
   // Load initial products
   useEffect(() => {
-    async function fetchfuckassproducts(){
-      fetch('/api/products')
-      .then(res => res.json())
-      .then(data => {
-        let productsArray = [];
-        if (Array.isArray(data)) {
-          console.log(data);
-          productsArray = data;
-        } else if (Array.isArray(data)) {
-          console.log(data);
-          productsArray = data;
-        } else if (typeof data === 'object' && data !== null) {
-          console.log(data);
-          // fallback: flatten all values if they're arrays
-          productsArray = Object.values(data).flat();
-        }
-        setProducts(data);
-        setLoading(false);
-        // setProducts([]);
-      })
-      .catch(err => {
-        console.log('err', err);
-      })
+    async function fetchfuckassproducts() {
+      fetch("/api/products")
+        .then((res) => res.json())
+        .then((data) => {
+          let productsArray = [];
+          if (Array.isArray(data)) {
+            console.log(data);
+            productsArray = data;
+          } else if (Array.isArray(data)) {
+            console.log(data);
+            productsArray = data;
+          } else if (typeof data === "object" && data !== null) {
+            console.log(data);
+            // fallback: flatten all values if they're arrays
+            productsArray = Object.values(data).flat();
+          }
+          setProducts(data);
+          setLoading(false);
+          // setProducts([]);
+        })
+        .catch((err) => {
+          console.log("err", err);
+        });
     }
+
     fetchfuckassproducts();
     // console.log('fuckass', products[0]);
   }, []);
 
+  // console.log('hash', products[0].hash)
+
   // const loadProducts = async () => {
   //   if (loading || !hasMore) return;
-    
+
   //   setLoading(true);
-    
+
   //   // Simulate API call delay
   //   await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
   //   const newProducts = generateMockProducts(12);
-    
+
   //   if (page >= 5) { // Limit to 5 pages for demo
   //     setHasMore(false);
   //   }
-    
+
   //   setProducts(prev => [...prev, ...newProducts]);
   //   setPage(prev => prev + 1);
   //   setLoading(false);
@@ -103,7 +110,7 @@ export default function FeedPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
       <Navbar />
-      
+
       {/* Main Layout */}
       <div className="flex">
         {/* Main Content */}
@@ -119,6 +126,30 @@ export default function FeedPage() {
                 აღმოაჩინე მეტი პროდუქტი.
               </p>
             </div>
+            <form
+              className="flex justify-center mb-8 gap-2 p-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const input = form.elements.namedItem(
+                  "search",
+                ) as HTMLInputElement;
+                console.log("Search:", input.value);
+              }}
+            >
+              <input
+                type="text"
+                name="search"
+                placeholder="პროდუქტის ძიება..."
+                className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg backdrop-blur-md bg-white/50 rounded-r-none rounded-l-lg text-black"
+              />
+              <button
+                type="submit"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
+              >
+                ძიება
+              </button>
+            </form>
           </div>
 
           {/* Products Grid */}
@@ -132,7 +163,7 @@ export default function FeedPage() {
                   {/* Product Image */}
                   <div className="relative h-48 bg-gray-200">
                     <img
-                      src={product.image}
+                      src={product.images[0]}
                       alt={product.name}
                       className="w-full h-full object-cover"
                       loading="lazy"
@@ -155,7 +186,7 @@ export default function FeedPage() {
                     <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                       {product.description}
                     </p>
-                    
+
                     {/* Rating */}
                     <div className="flex items-center mb-3">
                       <div className="flex items-center">
@@ -164,8 +195,8 @@ export default function FeedPage() {
                             key={i}
                             className={`w-4 h-4 ${
                               i < Math.floor(parseFloat(product.rating))
-                                ? 'text-yellow-400'
-                                : 'text-gray-300'
+                                ? "text-yellow-400"
+                                : "text-gray-300"
                             }`}
                             fill="currentColor"
                             viewBox="0 0 20 20"
@@ -181,10 +212,13 @@ export default function FeedPage() {
 
                     {/* Price and Action */}
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-blue-600">
-                        ${product.price}
+                      <span className="text-2xl font-bold text-green-600">
+                        {product.price}₾
                       </span>
-                      <Link href={`/products/${product.id}`} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                      <Link
+                        href={`/products/${product.id}`}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                      >
                         View Details
                       </Link>
                     </div>
@@ -197,22 +231,26 @@ export default function FeedPage() {
             {loading && (
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                <span className="ml-3 text-gray-600">იტვირთება მეტი პროდუქტი...</span>
+                <span className="ml-3 text-gray-600">
+                  იტვირთება მეტი პროდუქტი...
+                </span>
               </div>
             )}
 
             {/* End of Results */}
             {!hasMore && products.length > 0 && (
               <div className="text-center py-8">
-                <p className="text-gray-600">პროდუქტების ნახვის ლიმიტი ამოიწურა</p>
+                <p className="text-gray-600">
+                  პროდუქტების ნახვის ლიმიტი ამოიწურა
+                </p>
               </div>
             )}
           </div>
         </main>
-        
+
         {/* Sidebar */}
         <Sidebar />
       </div>
     </div>
   );
-} 
+}
