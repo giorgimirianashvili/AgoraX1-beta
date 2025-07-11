@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -10,18 +11,35 @@ export default function LoginPage() {
     password: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const router = useRouter();
 
-  //   const handleSubmit = async (e: React.FormEvent) => {
-  //     e.preventDefault();
-  //     setIsLoading(true);
-
-  //     // Simulate API call
-  //     setTimeout(() => {
-  //       setIsLoading(false);
-  //       // Handle login logic here
-  //       console.log('Login attempt:', formData);
-  //     }, 1000);
-  //   };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setLoginError("");
+    const response = await fetch("http://localhost:3000/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    });
+    const data = await response.json();
+    console.log("data", data)
+    if(data.res0 === undefined){
+      setLoginError("ელ-ფოსტა ან პაროლი არასწორია");
+      setIsLoading(false);
+      return;
+    }
+    if(data.res0.success === true){
+      setIsLoading(false);
+      router.push("/feed");
+      return;
+    }
+    setLoginError("ელ-ფოსტა ან პაროლი არასწორია");
+    setIsLoading(false);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -56,7 +74,7 @@ export default function LoginPage() {
 
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               <div>
                 <label
                   htmlFor="email"
@@ -68,7 +86,7 @@ export default function LoginPage() {
                   <input
                     id="email"
                     name="email"
-                    type="email"
+                    type="text" // change this later
                     autoComplete="email"
                     required
                     value={formData.email}
@@ -162,6 +180,9 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
+              {loginError && (
+                <div className="text-red-500 text-sm text-center mt-2">{loginError}</div>
+              )}
             </form>
 
             <div className="mt-6">

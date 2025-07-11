@@ -39,11 +39,11 @@ export default function HeroSection() {
             type="text"
             name="search"
             placeholder="პროდუქტის ძიება..."
-            className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg backdrop-blur-md bg-white/50 rounded-r-none rounded-l-lg text-black"
+            className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-300 text-lg backdrop-blur-md bg-white/50 rounded-l-lg text-black shadow-lg"
           />
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors"
           >
             ძიება
           </button>

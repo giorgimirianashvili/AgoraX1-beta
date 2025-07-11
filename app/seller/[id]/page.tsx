@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
+import Footer from "@/app/components/Footer";
 
 interface Seller {
   id: string;
@@ -42,20 +43,25 @@ export default function SellerProfile({
       const resolvedParams = await params;
 
       // Mock data - replace with actual API call
-      const mockSeller: Seller = {
-        id: resolvedParams.id,
-        name: {
-          name: "გიორგი",
-          surname: "მირიანაშვილი",
-        },
-        profilepic: "https://picsum.photos/200/200",
-        phone: "+995 599 123 456",
-        totalSells: 45,
-        totalUploads: 23,
-        totalLikes: 156,
-        totalDislikes: 3,
-        totalProducts: 18,
-      };
+      const response = await fetch(`http://localhost:3000/auth/${resolvedParams.id}`);
+      const data = await response.json();
+      console.log("data", data);
+      setSeller(data);
+      setLoading(false);
+      // const mockSeller: Seller = {
+      //   id: resolvedParams.id,
+      //   name: {
+      //     name: "გიორგი",
+      //     surname: "მირიანაშვილი",
+      //   },
+      //   profilepic: "https://picsum.photos/200/200",
+      //   phone: "+995 599 123 456",
+      //   totalSells: 45,
+      //   totalUploads: 23,
+      //   totalLikes: 156,
+      //   totalDislikes: 3,
+      //   totalProducts: 18,
+      // };
 
       // Simulate API call
       // setTimeout(() => {
@@ -63,8 +69,8 @@ export default function SellerProfile({
       //   setLoading(false);
       // }, 500);
 
-      setSeller(mockSeller);
-      setLoading(false);
+      // setSeller(mockSeller);
+      // setLoading(false);
     };
 
     loadSeller();
@@ -324,6 +330,7 @@ export default function SellerProfile({
           </div>
         </div>
       </div>
+      <Footer/>
     </div>
   );
 }

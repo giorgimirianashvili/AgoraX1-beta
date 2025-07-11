@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
   const products0: ProductDto[] = await fetch("http://localhost:3000/products")
     .then((res) => res.json())
     .then((data) => {
-      console.log("data 1", Object.entries(data.response));
-      return data.response;
+      console.log("data 1", Object.entries(data));
+      return data.products;
     })
     .catch((err) => {
       console.log("err", err);

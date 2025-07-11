@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ProductDto } from "@/shared/dto0.dto";
 import Navbar from "@/app/components/Navbar";
+import Footer from "@/app/components/Footer";
 
 export default function ProductPage() {
   const params = useParams();
@@ -169,6 +170,7 @@ export default function ProductPage() {
           ) : null}
         </div>
       </div>
+      <Footer/>
 
       {/* Image Modal */}
       {showImageModal &&

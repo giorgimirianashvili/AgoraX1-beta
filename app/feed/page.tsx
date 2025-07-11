@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Link from "next/link";
+import Footer from "../components/Footer";
 
 // Mock product data - replace with actual API call
 const generateMockProducts = (count: number) => {
@@ -41,6 +42,7 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
+  
 
   // Load initial products
   useEffect(() => {
@@ -126,31 +128,30 @@ export default function FeedPage() {
                 აღმოაჩინე მეტი პროდუქტი.
               </p>
             </div>
-            <form
-              className="flex justify-center mb-8 gap-2 p-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.target as HTMLFormElement;
-                const input = form.elements.namedItem(
-                  "search",
-                ) as HTMLInputElement;
-                console.log("Search:", input.value);
-              }}
-            >
-              <input
-                type="text"
-                name="search"
-                placeholder="პროდუქტის ძიება..."
-                className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg backdrop-blur-md bg-white/50 rounded-r-none rounded-l-lg text-black"
-              />
-              <button
-                type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
+              <form
+                className="flex justify-center mb-8 gap-2 p-2 max-w-4xl mx-auto"
+                onSubmit={e => {
+                  e.preventDefault();
+                  const form = e.target as HTMLFormElement;
+                  const input = form.elements.namedItem('search') as HTMLInputElement;
+                  console.log('Search:', input.value);
+                }}
               >
-                ძიება
-              </button>
-            </form>
+                <input
+                   type="text"
+                   name="search"
+                   placeholder="პროდუქტის ძიება..."
+                   className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-300 text-lg backdrop-blur-md bg-white/50 text-black shadow-lg"
+                 />
+                <button
+                  type="submit"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
+                >
+                  ძიება
+                </button>
+              </form>
           </div>
+
 
           {/* Products Grid */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -251,6 +252,7 @@ export default function FeedPage() {
         {/* Sidebar */}
         <Sidebar />
       </div>
+      <Footer/>
     </div>
   );
 }
