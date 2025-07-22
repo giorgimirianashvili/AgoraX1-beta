@@ -26,6 +26,10 @@ export default function Sidebar() {
     window.location.href = '/filters';
   }
 
+  function handleRedirect1(){
+    window.location.href = "/filters/saved";
+  }
+
   return (
     <div
       className={`bg-white shadow-lg border-l border-gray-200 transition-all duration-300 ${
@@ -150,7 +154,7 @@ export default function Sidebar() {
                     <span className="text-sm font-medium">დაწყება</span>
                   </div>
                 </button>
-                <button className="w-full text-left p-3 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                <button onClick={handleRedirect1}className="w-full text-left p-3 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
                   <div className="flex items-center space-x-2">
                     <svg
                       className="w-4 h-4"

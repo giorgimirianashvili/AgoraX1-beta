@@ -140,7 +140,7 @@ export default function RegisterPage() {
 
       console.log("data", data)
 
-      if (response.ok) {
+      if (res2.success === true) {
         setMessage("თქვენი ანგარიში წარმატებით შეიქმნა!");
         setFormData({
           name: "",
@@ -150,6 +150,25 @@ export default function RegisterPage() {
           password: "",
           phone: "",
         });
+        console.log(response.headers);
+        const headers = response.headers.get("ACCESS-TOKEN")
+        if(headers === null){
+          setIsError(true)
+          setMessage("შიდა სერვერის პრობლემა!")
+        }
+          // Only set the cookie if headers is a valid string
+          const res_som = await fetch("api/cookies/token-set", {
+            method: "POST",
+            headers: { "ACCESS-TOKEN": headers as string }
+          });
+          const res_som_json = await res_som.json();
+          console.log(res_som_json);
+          const res_som_json_boolean = res_som_json?.success;
+          if(res_som_json_boolean === false){
+            alert("hah");
+          }
+          window.location.href = "/feed";
+
         setSelectedImage(null);
       } else {
         setMessage(data.error || "User already exists! (or there is some internal error)");

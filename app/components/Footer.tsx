@@ -60,7 +60,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/filters" className="text-gray-300 hover:text-blue-400 transition-colors">
-                  ფილტრები
+                  ჩვენს შესახებ
+                </Link>
+              </li>
+              <li>
+                <Link href="/filters" className="text-gray-300 hover:text-blue-400 transition-colors">
+                  კონტაქტი
                 </Link>
               </li>
             </ul>

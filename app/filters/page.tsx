@@ -79,7 +79,7 @@ export default function FiltersPage() {
               <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
                 {filterSteps[step].question}
               </h2>
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 mb-6">
                 {filterSteps[step].options.map((option) => (
                   <button
                     key={option}
@@ -90,6 +90,14 @@ export default function FiltersPage() {
                   </button>
                 ))}
               </div>
+              <a
+                href="/filters/saved"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-200 text-lg border border-blue-200"
+                style={{ whiteSpace: 'nowrap', marginBottom: '8px' }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                შენახული ფილტრები
+              </a>
             </div>
           ) : (
             // Size input step

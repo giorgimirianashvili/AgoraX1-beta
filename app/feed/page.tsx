@@ -159,7 +159,7 @@ export default function FeedPage() {
               {products.map((product) => (
                 <div
                   key={product.id}
-                  className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+                  className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col"
                 >
                   {/* Product Image */}
                   <div className="relative h-48 bg-gray-200">
@@ -180,7 +180,7 @@ export default function FeedPage() {
                   </div>
 
                   {/* Product Info */}
-                  <div className="p-4">
+                  <div className="p-4 flex flex-col flex-1">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
                       {product.name}
                     </h3>
@@ -212,7 +212,7 @@ export default function FeedPage() {
                     </div>
 
                     {/* Price and Action */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between mt-auto pt-4">
                       <span className="text-2xl font-bold text-green-600">
                         {product.price}₾
                       </span>

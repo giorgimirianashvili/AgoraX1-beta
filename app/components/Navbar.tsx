@@ -1,10 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hasCookie, setHasCookie] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    async function checkCookie() {
+      try {
+        const res = await fetch("/api/cookies/token-get");
+        const data = await res.json();
+        setHasCookie(data.hasConsent);
+      } catch {
+        setHasCookie(false);
+      }
+    }
+    checkCookie();
+  }, []);
 
   return (
     <nav className="bg-white shadow-lg border-b border-gray-200">
@@ -53,15 +67,17 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Link
-              href="/login"
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
-            >
-              შესვლა
+            {hasCookie === false && (
+              <Link
+                href="/login"
+                className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                შესვლა
+              </Link>
+            )}
+            <Link href="/me" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+              პროფილი
             </Link>
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
-              დაწყება
-            </button>
           </div>
 
           {/* Mobile menu button */}
@@ -132,14 +148,16 @@ export default function Navbar() {
               კონტაქტი
             </Link>
             <div className="pt-4 pb-3 border-t border-gray-200">
+              {hasCookie === false && (
+                <Link
+                  href="/login"
+                  className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+                >
+                  შესვლა
+                </Link>
+              )}
               <Link
-                href="/login"
-                className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
-              >
-                შესვლა
-              </Link>
-              <Link
-                href="/profile"
+                href="/me"
                 className="bg-blue-600 hover:bg-blue-700 text-white block px-3 py-2 rounded-md text-base font-medium w-full text-left mt-2"
               >
                 ანგარიში

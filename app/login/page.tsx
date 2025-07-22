@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    rememberme: true
   });
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -27,13 +28,26 @@ export default function LoginPage() {
     });
     const data = await response.json();
     console.log("data", data)
-    if(data.res0 === undefined){
+    if (data === undefined) {
       setLoginError("ელ-ფოსტა ან პაროლი არასწორია");
       setIsLoading(false);
       return;
     }
-    if(data.res0.success === true){
+    const header: string | null = response.headers.get("access-token");
+    if(header === null){
+      router.push("/register");
+    }
+    if(data.success === true){
       setIsLoading(false);
+      const res0 = await fetch("/api/cookies/token-set", {
+        method: "POST",
+        headers: {
+          "access-token": header as string
+        },
+      });
+      const res1 = await res0.json();
+      console.log(res1);
+
       router.push("/feed");
       return;
     }
