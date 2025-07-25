@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     // const sanitizedDescription = DOMPurify.sanitize(description);
     // const sanitizedImage = DOMPurify.sanitize(image.trim());
     if(body.image === undefined){
-      return "no image bruh"
+      return NextResponse.json({error: "no image bruh"});
     }
 
     console.log("body.image", body.image)

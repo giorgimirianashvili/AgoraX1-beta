@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { ProductDto } from "@/shared/dto0.dto";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
+import { url } from "inspector";
 
 export default function ProductPage() {
   const params = useParams();
@@ -13,6 +14,7 @@ export default function ProductPage() {
   const [error, setError] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [image, setImage] = useState(['']);
 
   console.log("id", id);
   useEffect(() => {
@@ -41,6 +43,9 @@ export default function ProductPage() {
         res.json();
       })
       .then((data) => {
+        fetch('http://localhost:3000/products/imgs', {
+          method: 'POST'
+        }).then((res)=>res.blob()).then((data)=>setImage([URL.createObjectURL(data)]))
         console.log("images data:", data);
       })
       .catch((error) => {
@@ -67,12 +72,12 @@ export default function ProductPage() {
               {/* Image Section */}
               <div className="flex-1 flex flex-col items-center justify-start">
                 <div
-                  className="w-full max-w-xs h-80 bg-gray-50 rounded-lg flex items-center justify-center overflow-hidden border cursor-pointer hover:opacity-90 transition-opacity"
+                  className="w-full max-w-xs h-80 bg-gray-50 brounded-lg flex items-center justify-center overflow-hidden border cursor-pointer hover:opacity-90 transition-opacity"
                   onClick={() => setShowImageModal(true)}
                 >
                   {product.images && product.images.length > 0 ? (
                     <img
-                      src={product.images[selectedImageIndex]}
+                      src={'http://localhost:3000/img/some.jpeg'}
                       alt={product.name}
                       className="object-contain w-full h-full"
                     />
@@ -94,7 +99,7 @@ export default function ProductPage() {
                         onClick={() => setSelectedImageIndex(index)}
                       >
                         <img
-                          src={image}
+                          src={'http://localhost:3000/img/some.jpeg'}
                           alt={`${product.name} ${index + 1}`}
                           className="w-full h-full object-cover rounded"
                         />
@@ -132,7 +137,7 @@ export default function ProductPage() {
                     <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-blue-300">
                       {product.owner.profilepic ? (
                         <img
-                          src={product.owner.profilepic}
+                          src={`http://localhost:3000/img/${product.owner.identifier}.png`}
                           alt="Profile"
                           className="w-full h-full object-cover"
                         />
@@ -161,7 +166,7 @@ export default function ProductPage() {
                   <div className="text-sm text-black">
                     <span className="font-semibold">მიწოდების ვადა:</span>{" "}
                     <span className="text-black">
-                      Standard delivery in 2-5 days
+                      სტანდარტულად 2-5 დღეში მაქსიმუმ 6-7
                     </span>
                   </div>
                 </div>
@@ -192,7 +197,7 @@ export default function ProductPage() {
               {/* Main Image */}
               <div className="relative">
                 <img
-                  src={product.images[selectedImageIndex]}
+                  src={'http://localhost:3000/img/some.jpeg'}
                   alt={product.name}
                   className="max-w-full max-h-[80vh] object-contain"
                 />

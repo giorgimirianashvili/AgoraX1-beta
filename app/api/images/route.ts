@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const formdata1 = new FormData();
     formdata1.append("file", image0);
     formdata1.append("owner", owner0);
-    const response = await fetch("http://localhost:3000/auth/img", {
+    const response = await fetch("http://localhost:3000/image", {
       method: "POST",
       body: formdata1,
     });

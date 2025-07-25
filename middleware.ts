@@ -3,10 +3,16 @@ import { NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get('Session-Token-0');
-  console.log(token);
+  console.log('token', token);
+
+
   if(token === undefined){
+    if(request.nextUrl.pathname === "/me" && token === undefined){
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
     return NextResponse.next();
   }
+
   if(request.nextUrl.pathname === '/'){
     // if(token?.value != 'uwu'){
       //     return NextResponse.redirect(new URL('/login', request.url));

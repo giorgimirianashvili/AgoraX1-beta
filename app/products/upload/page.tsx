@@ -9,11 +9,11 @@ export default function UploadProductPage() {
   const [form, setForm] = useState({
     name: "",
     description: "",
-    weight: "",
+    weight: 0,
     brand: "",
     owner: "6417c11505d26a9fcc2e976e0bad62351967b831db66f48f5407142feeb6f56b",
     color: "",
-    price: '50',
+    price: 0.00,
     dimensions: "",
     tags: "",
   });
@@ -126,6 +126,21 @@ export default function UploadProductPage() {
                   />
                 </div>
                 <div>
+                  <label className="block text-gray-700 font-medium mb-1">Price (₾)</label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={form.price}
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                    required
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
                   <label className="block text-gray-700 font-medium mb-1">Brand</label>
                   <input
                     type="text"
@@ -136,8 +151,6 @@ export default function UploadProductPage() {
                     required
                   />
                 </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-700 font-medium mb-1">Color</label>
                   <input
@@ -145,10 +158,12 @@ export default function UploadProductPage() {
                     name="color"
                     value={form.color}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                     required
                   />
                 </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-700 font-medium mb-1">Dimensions</label>
                   <input
@@ -156,22 +171,22 @@ export default function UploadProductPage() {
                     name="dimensions"
                     value={form.dimensions}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                     placeholder="e.g. 10x20x30cm"
                     required
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-gray-700 font-medium mb-1">Tags</label>
-                <input
-                  type="text"
-                  name="tags"
-                  value={form.tags}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Comma separated"
-                />
+                <div>
+                  <label className="block text-gray-700 font-medium mb-1">Tags</label>
+                  <input
+                    type="text"
+                    name="tags"
+                    value={form.tags}
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                    placeholder="Comma separated"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-gray-700 font-medium mb-1">Product Images</label>

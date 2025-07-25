@@ -33,6 +33,7 @@ interface Seller {
   totalLikes: number;
   totalDislikes: number;
   totalProducts: number;
+  verified?: boolean;
 }
 
 export default function SellerProfile({
@@ -43,6 +44,8 @@ export default function SellerProfile({
   const [seller, setSeller] = useState<Seller | null>(null);
   const [loading, setLoading] = useState(true);
   const [image, setImage] = useState('');
+
+  const verified = true;
 
   async function handleSignOut(){
     const _ = await fetch("/api/cookies/token-del");
@@ -63,7 +66,6 @@ export default function SellerProfile({
       //     "access-token": getcookiejson.consent as string
       //   }
       // });
-
       // const identifier0json = await identifier0.json();
 
       // console.log('identifier', identifier0json);
@@ -81,11 +83,16 @@ export default function SellerProfile({
       const response = await fetch(`http://localhost:3000/auth/${user1.identifier}`);
       const data = await response.json();
       console.log("data", data);
+
+      // if(data.status === "not ok"){
+      //   window.location.href = "/login"
+      //   return;
+      // }
       setSeller(data);
       setLoading(false);
 
 
-      const imageresponse = await fetch(`http://localhost:3000/auth/image/${user1.identifier}`, {
+      const imageresponse = await fetch(`http://localhost:3000/image/${user1.identifier}`, {
       });
 
       console.log('image0', imageresponse);
@@ -178,7 +185,25 @@ export default function SellerProfile({
                   <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 mb-1">
                     {seller.name.name} {seller.name.surname}
                   </h1>
-                  <p className="text-gray-600 text-sm">Verified Seller</p>
+                  {verified ? (
+                    <p className="text-gray-600 text-sm flex items-center justify-center lg:justify-start gap-1">
+                      Verified Seller
+                      <span className="inline-flex items-center justify-center w-4 h-4 bg-green-500 rounded-full">
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 8l3 3 5-5" />
+                        </svg>
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="text-red-600 text-sm flex items-center justify-center lg:justify-start gap-1">
+                      Unverified Seller
+                      <span className="inline-flex items-center justify-center w-4 h-4 bg-red-500 rounded-full">
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4l8 8M12 4l-8 8" />
+                        </svg>
+                      </span>
+                    </p>
+                  )}
                 </div>
 
                 {/* Stats Grid */}
@@ -270,7 +295,7 @@ export default function SellerProfile({
                   {/* Message Button */}
                   <Link
                     href={`/messages/${seller.id}`}
-                    className="block w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+                    className="block w-full bg-white text-black font-medium py-3 px-4 rounded-lg flex items-center justify-center space-x-2"
                   >
                     <Settings className="w-5 h-5" />
                     <span>Settings</span>
@@ -361,7 +386,7 @@ export default function SellerProfile({
                     Upload product:
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center space-x-3 p-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors duration-200 cursor-pointer">
+                    <a href="/products/upload" className="flex items-center space-x-3 p-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors duration-200 cursor-pointer">
                       {/* <div className="w-2 h-2 bg-green-500 rounded-full"></div> */}
                       <Plus className="text-green-500"></Plus>
                       <div>
@@ -370,7 +395,7 @@ export default function SellerProfile({
                         </p>
                         <p className="text-xs text-gray-500">Click here</p>
                       </div>
-                    </div>
+                    </a>
                   </div>
                 </div>
 
