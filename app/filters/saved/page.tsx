@@ -20,25 +20,19 @@ const savedFilters = [
       {
         id: 5,
         name: "Budget: 500₾ - 1500₾",
-        children: [
-          { id: 6, name: "Usage: Commuting", children: [] },
-        ],
+        children: [{ id: 6, name: "Usage: Commuting", children: [] }],
       },
     ],
   },
   {
     id: 7,
     name: "Skiing Filters",
-    children: [
-      { id: 8, name: "Type: Motorized", children: [] },
-    ],
+    children: [{ id: 8, name: "Type: Motorized", children: [] }],
   },
   {
     id: 7,
     name: "Skiing Filters",
-    children: [
-      { id: 8, name: "Type: Motorized", children: [] },
-    ],
+    children: [{ id: 8, name: "Type: Motorized", children: [] }],
   },
 ];
 
@@ -78,7 +72,9 @@ export default function SavedFiltersPage() {
         </h1>
         <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
           {savedFilters.length === 0 ? (
-            <div className="text-gray-500 text-center">ფილტრები არ არის შენახული</div>
+            <div className="text-gray-500 text-center">
+              ფილტრები არ არის შენახული
+            </div>
           ) : (
             <div className="flex flex-col gap-6">
               {savedFilters.map((filter) => (
@@ -96,4 +92,4 @@ export default function SavedFiltersPage() {
       <Footer />
     </div>
   );
-} 
+}

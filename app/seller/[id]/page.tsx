@@ -43,7 +43,9 @@ export default function SellerProfile({
       const resolvedParams = await params;
 
       // Mock data - replace with actual API call
-      const response = await fetch(`http://localhost:3000/auth/${resolvedParams.id}`);
+      const response = await fetch(
+        `http://localhost:3000/auth/${resolvedParams.id}`,
+      );
       const data = await response.json();
       console.log("data", data);
       setSeller(data);
@@ -330,7 +332,7 @@ export default function SellerProfile({
           </div>
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }

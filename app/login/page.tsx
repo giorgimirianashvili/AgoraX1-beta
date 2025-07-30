@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
 import { useRouter } from "next/navigation";
+import Footer from "../components/Footer";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    rememberme: true
+    rememberme: true,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -27,22 +28,22 @@ export default function LoginPage() {
       body: JSON.stringify(formData),
     });
     const data = await response.json();
-    console.log("data", data)
+    console.log("data", data);
     if (data === undefined) {
       setLoginError("ელ-ფოსტა ან პაროლი არასწორია");
       setIsLoading(false);
       return;
     }
     const header: string | null = response.headers.get("access-token");
-    if(header === null){
+    if (header === null) {
       router.push("/register");
     }
-    if(data.success === true){
+    if (data.success === true) {
       setIsLoading(false);
       const res0 = await fetch("/api/cookies/token-set", {
         method: "POST",
         headers: {
-          "access-token": header as string
+          "access-token": header as string,
         },
       });
       const res1 = await res0.json();
@@ -195,7 +196,9 @@ export default function LoginPage() {
                 </button>
               </div>
               {loginError && (
-                <div className="text-red-500 text-sm text-center mt-2">{loginError}</div>
+                <div className="text-red-500 text-sm text-center mt-2">
+                  {loginError}
+                </div>
               )}
             </form>
 
@@ -249,6 +252,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -52,7 +52,17 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, description, price, owner, dimensions, brand, color, weight, quantity } = body;
+    const {
+      name,
+      description,
+      price,
+      owner,
+      dimensions,
+      brand,
+      color,
+      weight,
+      quantity,
+    } = body;
     if (!name || !description || !price) {
       return NextResponse.json(
         { error: "Missing required fields" },
@@ -63,10 +73,10 @@ export async function POST(request: NextRequest) {
       name,
       description,
       price: price as number,
-      owner: 'f15108cc2919a6dd08f184d5876deda67af5c0ecc581a5ecf4b1bb0215b7f16d',
+      owner: owner,
       dimensions,
       quantity: 1,
-      images: ['ahhh', 'aheeee', 'oheee', 'aheeeeeee'],
+      images: ["ahhh", "aheeee", "oheee", "aheeeeeee"],
       color,
       weight,
       brand,
@@ -78,7 +88,7 @@ export async function POST(request: NextRequest) {
     const res0 = await fetch("http://localhost:3000/products", {
       method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(newProduct),
     });

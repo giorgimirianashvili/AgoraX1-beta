@@ -2,10 +2,30 @@ import Link from "next/link";
 import { Terminal, Key, Cloud, AlertTriangle, ListFilter } from "lucide-react";
 
 const logTypes = [
-  { type: "all", label: "ყველა ლოგი", color: "bg-gray-100 text-gray-800", icon: <Terminal className="w-4 h-4 mr-2" /> },
-  { type: "auth", label: "ავთენტიკაცია", color: "bg-blue-100 text-blue-800", icon: <Key className="w-4 h-4 mr-2" /> },
-  { type: "api", label: "API ლოგები", color: "bg-green-100 text-green-800", icon: <Cloud className="w-4 h-4 mr-2" /> },
-  { type: "errors", label: "შეცდომები", color: "bg-red-100 text-red-800", icon: <AlertTriangle className="w-4 h-4 mr-2" /> },
+  {
+    type: "all",
+    label: "ყველა ლოგი",
+    color: "bg-gray-100 text-gray-800",
+    icon: <Terminal className="w-4 h-4 mr-2" />,
+  },
+  {
+    type: "auth",
+    label: "ავთენტიკაცია",
+    color: "bg-blue-100 text-blue-800",
+    icon: <Key className="w-4 h-4 mr-2" />,
+  },
+  {
+    type: "api",
+    label: "API ლოგები",
+    color: "bg-green-100 text-green-800",
+    icon: <Cloud className="w-4 h-4 mr-2" />,
+  },
+  {
+    type: "errors",
+    label: "შეცდომები",
+    color: "bg-red-100 text-red-800",
+    icon: <AlertTriangle className="w-4 h-4 mr-2" />,
+  },
 ];
 
 const logStats = {
@@ -33,7 +53,10 @@ export default function SidebarLogs({ activeType }: { activeType?: string }) {
       {/* Log stats */}
       <div className="flex flex-row gap-2 mb-4">
         {logTypes.map((log) => (
-          <div key={log.type} className={`flex flex-col items-center px-2 py-1 rounded-lg ${log.color} text-xs font-semibold min-w-[60px]`}>
+          <div
+            key={log.type}
+            className={`flex flex-col items-center px-2 py-1 rounded-lg ${log.color} text-xs font-semibold min-w-[60px]`}
+          >
             <span>{logStats[log.type as keyof typeof logStats]}</span>
             <span className="capitalize">{log.type}</span>
           </div>
@@ -53,8 +76,9 @@ export default function SidebarLogs({ activeType }: { activeType?: string }) {
         ))}
       </nav>
       <div className="mt-auto text-xs text-gray-400 pt-8 border-t border-gray-700">
-        Powered by <span className="text-blue-400 font-bold">SportsX DevTools</span>
+        Powered by{" "}
+        <span className="text-blue-400 font-bold">SportsX DevTools</span>
       </div>
     </aside>
   );
-} 
+}

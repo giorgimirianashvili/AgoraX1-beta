@@ -14,5 +14,9 @@ export interface ProductDto {
   best_selling: boolean;
   rating: string;
   reviews: number;
+  brand: string;
+  dimensions: string;
+  color: string;
+  quantity: number;
   createdAt: Date;
 }

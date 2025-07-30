@@ -4,9 +4,9 @@ import formidable from "formidable";
 
 export const config = {
   api: {
-    bodyParser: false
-  }
-}
+    bodyParser: false,
+  },
+};
 
 // Define the user interface
 interface CreateUserRequest {
@@ -19,30 +19,31 @@ interface CreateUserRequest {
   image: string;
 }
 
-
-
 // POST endpoint for user creation
 export async function POST(request: NextRequest) {
-
-  await new Promise((resolve, reject)=>{
-    const form = formidable({multiples: false});
-    form.parse(request as any, (error, fields, files)=>{
-      if(error){
+  await new Promise((resolve, reject) => {
+    const form = formidable({ multiples: false });
+    form.parse(request as any, (error, fields, files) => {
+      if (error) {
         reject(error);
-      }
-      else{
+      } else {
         resolve("recieved file");
         console.log("files", files.image);
-        return resolve(NextResponse.json({
-          message: "recieved file",
-          file: files.image,
-        }, {status: 200}))
+        return resolve(
+          NextResponse.json(
+            {
+              message: "recieved file",
+              file: files.image,
+            },
+            { status: 200 },
+          ),
+        );
       }
-    })
-  })
+    });
+  });
   try {
     const body: CreateUserRequest = await request.json();
-    console.log("body", body)
+    console.log("body", body);
 
     // Validate required fields
     const { name, surname, email, password, phone, description, image } = body;
@@ -94,13 +95,11 @@ export async function POST(request: NextRequest) {
     // const sanitizedPassword = DOMPurify.sanitize(password.trim());
     // const sanitizedDescription = DOMPurify.sanitize(description);
     // const sanitizedImage = DOMPurify.sanitize(image.trim());
-    if(body.image === undefined){
-      return NextResponse.json({error: "no image bruh"});
+    if (body.image === undefined) {
+      return NextResponse.json({ error: "no image bruh" });
     }
 
-    console.log("body.image", body.image)
-
-
+    console.log("body.image", body.image);
 
     // For now, we'll simulate a successful user creation
     const newUser = {
@@ -154,4 +153,3 @@ export async function GET(request: NextRequest) {
   // In a real app, you would authenticate and fetch the current user
   return NextResponse.json(mockUser);
 }
-

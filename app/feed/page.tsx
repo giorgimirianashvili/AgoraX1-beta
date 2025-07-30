@@ -29,10 +29,15 @@ interface Product {
   description: string;
   price: number;
   images: string[];
+  owner: {
+    name: { name: string; surname: string };
+    profilepic: string;
+    identifier: string;
+  };
   category: string;
+  hash: string;
   best_selling: boolean;
   rating: string;
-  identifier: string;
   reviews: number;
   createdAt: Date;
 }
@@ -42,7 +47,8 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
-  
+  // Map product id to image url
+  const [imageMap, setImageMap] = useState<{ [id: string]: string }>({});
 
   // Load initial products
   useEffect(() => {
@@ -75,6 +81,31 @@ export default function FeedPage() {
     // console.log('fuckass', products[0]);
   }, []);
 
+  useEffect(() => {
+    if (products.length === 0) return;
+    // Load images for each product and map by product id
+    const fetchImages = async () => {
+      const newImageMap: { [id: string]: string } = {};
+      await Promise.all(
+        products.map(async (product) => {
+          try {
+            // Use product.owner.identifier for image endpoint
+            const res = await fetch(`http://localhost:3000/image/${product.owner.identifier}`);
+            if (res.ok) {
+              const blob = await res.blob();
+              newImageMap[product.id] = URL.createObjectURL(blob);
+            }
+          } catch (e) {
+            // fallback: do nothing
+          }
+        })
+      );
+      setImageMap(newImageMap);
+    };
+    fetchImages();
+  }, [products]);
+
+  // console.log("images", imageMap);
   // console.log('hash', products[0].hash)
 
   // const loadProducts = async () => {
@@ -128,30 +159,31 @@ export default function FeedPage() {
                 აღმოაჩინე მეტი პროდუქტი.
               </p>
             </div>
-              <form
-                className="flex justify-center mb-8 gap-2 p-2 max-w-4xl mx-auto"
-                onSubmit={e => {
-                  e.preventDefault();
-                  const form = e.target as HTMLFormElement;
-                  const input = form.elements.namedItem('search') as HTMLInputElement;
-                  console.log('Search:', input.value);
-                }}
+            <form
+              className="flex justify-center mb-8 gap-2 p-2 max-w-4xl mx-auto"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const input = form.elements.namedItem(
+                  "search",
+                ) as HTMLInputElement;
+                console.log("Search:", input.value);
+              }}
+            >
+              <input
+                type="text"
+                name="search"
+                placeholder="პროდუქტის ძიება..."
+                className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-300 text-lg backdrop-blur-md bg-white/50 text-black shadow-lg"
+              />
+              <button
+                type="submit"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
               >
-                <input
-                   type="text"
-                   name="search"
-                   placeholder="პროდუქტის ძიება..."
-                   className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-300 text-lg backdrop-blur-md bg-white/50 text-black shadow-lg"
-                 />
-                <button
-                  type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
-                >
-                  ძიება
-                </button>
-              </form>
+                ძიება
+              </button>
+            </form>
           </div>
-
 
           {/* Products Grid */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -164,7 +196,7 @@ export default function FeedPage() {
                   {/* Product Image */}
                   <div className="relative h-48 bg-gray-200">
                     <img
-                      src={product.images[0]}
+                      src={imageMap[product.id] || product.images?.[0] || `https://picsum.photos/400/300?random=${product.id}`}
                       alt={product.name}
                       className="w-full h-full object-cover"
                       loading="lazy"
@@ -252,7 +284,7 @@ export default function FeedPage() {
         {/* Sidebar */}
         <Sidebar />
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function UploadProductPage() {
   const [form, setForm] = useState({
@@ -11,9 +11,9 @@ export default function UploadProductPage() {
     description: "",
     weight: 0,
     brand: "",
-    owner: "6417c11505d26a9fcc2e976e0bad62351967b831db66f48f5407142feeb6f56b",
+    owner: "",
     color: "",
-    price: 0.00,
+    price: 0.0,
     dimensions: "",
     tags: "",
   });
@@ -23,33 +23,55 @@ export default function UploadProductPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState<string | null>(null);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  useEffect(() => {
+    async function fetchUserIdentifier() {
+      const res1 = await fetch("/api/cookies/token-get", {});
+      const res2 = await res1.json();
+      console.log(res2);
+
+      const res0 = await fetch("http://localhost:3000/user", {
+        method: "POST",
+        headers: {
+          "access-token": res2.consent,
+        },
+      });
+      const res3 = await res0.json();
+      console.log(res3.identifier);
+      setForm({
+        ...form,
+        owner: res3.identifier,
+      });
+    }
+    fetchUserIdentifier();
+  }, []);
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files) return;
     const files = Array.from(e.target.files);
-    setImages(prev => [...prev, ...files]);
-    setImagePreviews(prev => [
+    setImages((prev) => [...prev, ...files]);
+    setImagePreviews((prev) => [
       ...prev,
-      ...files.map(file => URL.createObjectURL(file))
+      ...files.map((file) => URL.createObjectURL(file)),
     ]);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted(true);
-    const res0 = await fetch('/api/products', {
-      method: 'POST',
+    const res0 = await fetch("/api/products", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(form)
+      body: JSON.stringify(form),
     });
 
     console.log(await res0.json());
-
   }
 
   function openModal(src: string) {
@@ -69,9 +91,13 @@ export default function UploadProductPage() {
         <div className="max-w-6xl w-full mx-auto bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row">
           {/* Left Side - Uploaded Images Preview */}
           <div className="lg:w-1/3 bg-gradient-to-br from-blue-50 to-indigo-100 p-6 lg:p-8 flex flex-col items-center lg:items-start">
-            <h2 className="text-xl font-bold text-gray-800 mb-4 w-full text-center lg:text-left">Image Previews</h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-4 w-full text-center lg:text-left">
+              Image Previews
+            </h2>
             {imagePreviews.length === 0 ? (
-              <div className="text-black-500 text-center w-full">No images selected yet.</div>
+              <div className="text-black-500 text-center w-full">
+                No images selected yet.
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-4 w-full">
                 {imagePreviews.map((src, idx) => (
@@ -89,10 +115,14 @@ export default function UploadProductPage() {
 
           {/* Right Side - Upload Form */}
           <div className="lg:w-2/3 p-6 lg:p-8 flex flex-col">
-            <h1 className="text-2xl font-bold mb-6 text-black">Upload New Product</h1>
+            <h1 className="text-2xl font-bold mb-6 text-black">
+              Upload New Product
+            </h1>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-700 font-medium mb-1">Name</label>
+                <label className="block text-gray-700 font-medium mb-1">
+                  Name
+                </label>
                 <input
                   type="text"
                   name="name"
@@ -103,7 +133,9 @@ export default function UploadProductPage() {
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-medium mb-1">Description</label>
+                <label className="block text-gray-700 font-medium mb-1">
+                  Description
+                </label>
                 <textarea
                   name="description"
                   value={form.description}
@@ -115,7 +147,9 @@ export default function UploadProductPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Weight</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Weight
+                  </label>
                   <input
                     type="text"
                     name="weight"
@@ -126,7 +160,9 @@ export default function UploadProductPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Price (₾)</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Price (₾)
+                  </label>
                   <input
                     type="number"
                     name="price"
@@ -141,7 +177,9 @@ export default function UploadProductPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Brand</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Brand
+                  </label>
                   <input
                     type="text"
                     name="brand"
@@ -152,7 +190,9 @@ export default function UploadProductPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Color</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Color
+                  </label>
                   <input
                     type="text"
                     name="color"
@@ -165,7 +205,9 @@ export default function UploadProductPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Dimensions</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Dimensions
+                  </label>
                   <input
                     type="text"
                     name="dimensions"
@@ -177,7 +219,9 @@ export default function UploadProductPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-700 font-medium mb-1">Tags</label>
+                  <label className="block text-gray-700 font-medium mb-1">
+                    Tags
+                  </label>
                   <input
                     type="text"
                     name="tags"
@@ -189,7 +233,9 @@ export default function UploadProductPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-gray-700 font-medium mb-1">Product Images</label>
+                <label className="block text-gray-700 font-medium mb-1">
+                  Product Images
+                </label>
                 <input
                   type="file"
                   accept="image/*"
@@ -206,16 +252,25 @@ export default function UploadProductPage() {
               </button>
             </form>
             {submitted && (
-              <div className="mt-4 text-green-600 font-medium">Product submitted! (Not yet saved)</div>
+              <div className="mt-4 text-green-600 font-medium">
+                Product submitted! (Not yet saved)
+              </div>
             )}
           </div>
         </div>
       </div>
       {/* Modal for viewing image */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70" onClick={closeModal}>
-          <div className="relative" onClick={e => e.stopPropagation()}>
-            <img src={modalImage!} alt="Large preview" className="max-w-[90vw] max-h-[80vh] rounded-lg shadow-2xl" />
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70"
+          onClick={closeModal}
+        >
+          <div className="relative" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={modalImage!}
+              alt="Large preview"
+              className="max-w-[90vw] max-h-[80vh] rounded-lg shadow-2xl"
+            />
             <button
               onClick={closeModal}
               className="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-2 hover:bg-opacity-100 transition-colors"
@@ -228,4 +283,4 @@ export default function UploadProductPage() {
       <Footer />
     </div>
   );
-} 
+}

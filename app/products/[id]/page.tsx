@@ -14,50 +14,68 @@ export default function ProductPage() {
   const [error, setError] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
-  const [image, setImage] = useState(['']);
+  const [image, setImage] = useState([""]);
+  const [owner, setOwner] = useState("");
 
-  console.log("id", id);
+  // console.log("images 1 ", images);
+  // console.log('images',images1);
+  // return NextResponse.json({ images: images });
+
+  // console.log("id", id);
   useEffect(() => {
     if (!id) return;
+
     setLoading(true);
     setError("");
+    setProduct(null);
+
     fetch(`/api/products?id=${id}`)
       .then((res) => res.json())
       .then((data) => {
-        // console.log('data27', data)
         if (data.error) {
           setError(data.error);
-          setProduct(null);
         } else {
           setProduct(data);
-          console.log("product 0", data);
         }
       })
       .catch(() => setError("Network error"))
       .finally(() => setLoading(false));
-    fetch("/api/images")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        res.json();
-      })
-      .then((data) => {
-        fetch('http://localhost:3000/products/imgs', {
-          method: 'POST'
-        }).then((res)=>res.blob()).then((data)=>setImage([URL.createObjectURL(data)]))
-        console.log("images data:", data);
-      })
-      .catch((error) => {
-        console.error("Error fetching images:", error);
-      });
-    console.log("images0");
   }, [id]);
 
-  // console.log('img', product?.images[0])
-  // console.log('name', product?.owner.name.name)
-  // console.log('bro',product)
+  // 2. Fetch images when product is loaded
+  useEffect(() => {
+    if (!product?.images || !product.owner?.identifier) return;
 
+    const loadImages = async () => {
+      const newImages: string[] = [];
+
+      // for (let i = 0; i < product.images.length; i++) {
+      const res = await fetch(
+        `http://localhost:3000/image/${product.owner.identifier}`,
+        {
+          // cache: 'no-store'
+        },
+      );
+      const blob = await res.blob();
+      console.log("res1", blob);
+      const url = URL.createObjectURL(blob);
+      newImages.push(url);
+      const re1 = await fetch(
+        `http://localhost:3000/image/6417c11505d26a9fcc2e976e0bad62351967b831db66f48f5407142feeb6f56b`,
+      );
+      const blob1 = await re1.blob();
+      const url1 = URL.createObjectURL(blob1);
+      console.log(blob1);
+      newImages.push(url1);
+      // }
+
+      setImage(newImages);
+    };
+
+    loadImages();
+  }, [product]);
+
+  console.log("img", image);
   return (
     <div>
       <Navbar />
@@ -75,9 +93,9 @@ export default function ProductPage() {
                   className="w-full max-w-xs h-80 bg-gray-50 brounded-lg flex items-center justify-center overflow-hidden border cursor-pointer hover:opacity-90 transition-opacity"
                   onClick={() => setShowImageModal(true)}
                 >
-                  {product.images && product.images.length > 0 ? (
+                  {image && image.length > 0 ? (
                     <img
-                      src={'http://localhost:3000/img/some.jpeg'}
+                      src={image[selectedImageIndex]}
                       alt={product.name}
                       className="object-contain w-full h-full"
                     />
@@ -86,9 +104,9 @@ export default function ProductPage() {
                   )}
                 </div>
                 {/* Image Thumbnails */}
-                {product.images && product.images.length > 1 && (
+                {image && image.length > 1 && (
                   <div className="flex gap-2 mt-4 overflow-x-auto max-w-xs">
-                    {product.images.map((image, index) => (
+                    {image.map((image, index) => (
                       <div
                         key={index}
                         className={`w-16 h-16 rounded border-2 cursor-pointer transition-all ${
@@ -99,7 +117,7 @@ export default function ProductPage() {
                         onClick={() => setSelectedImageIndex(index)}
                       >
                         <img
-                          src={'http://localhost:3000/img/some.jpeg'}
+                          src={image}
                           alt={`${product.name} ${index + 1}`}
                           className="w-full h-full object-cover rounded"
                         />
@@ -137,7 +155,7 @@ export default function ProductPage() {
                     <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-blue-300">
                       {product.owner.profilepic ? (
                         <img
-                          src={`http://localhost:3000/img/${product.owner.identifier}.png`}
+                          src={`http://localhost:3000/img/${product.owner.identifier}.jpg`}
                           alt="Profile"
                           className="w-full h-full object-cover"
                         />
@@ -170,12 +188,49 @@ export default function ProductPage() {
                     </span>
                   </div>
                 </div>
+
+                {/* Additional Details */}
+                <div className="space-y-4 mt-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <span className="font-semibold text-gray-700">Brand:</span>{" "}
+                      <span className="text-gray-900">
+                        {product.brand || "—"} 
+                        {/* BMW */}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-gray-700">
+                        Dimensions:
+                      </span>{" "}
+                      <span className="text-gray-900">
+                        {product.dimensions || "—"}
+                        {/* 10x20x30 */}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-gray-700">Color:</span>{" "}
+                      <span className="text-gray-900">
+                        {product.color || "—"} 
+                        {/* White */}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-gray-700">
+                        Quantity:
+                      </span>{" "}
+                      <span className="text-gray-900">
+                        {product.quantity ?? "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </>
           ) : null}
         </div>
       </div>
-      <Footer/>
+      <Footer />
 
       {/* Image Modal */}
       {showImageModal &&
@@ -197,20 +252,20 @@ export default function ProductPage() {
               {/* Main Image */}
               <div className="relative">
                 <img
-                  src={'http://localhost:3000/img/some.jpeg'}
+                  src={image[selectedImageIndex]}
                   alt={product.name}
                   className="max-w-full max-h-[80vh] object-contain"
                 />
 
                 {/* Navigation Arrows */}
-                {product.images.length > 1 && (
+                {image.length > 1 && (
                   <>
                     <button
                       className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-80 text-gray-800 p-2 rounded-full hover:bg-opacity-90 transition-all backdrop-blur-sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedImageIndex((prev) =>
-                          prev === 0 ? product.images.length - 1 : prev - 1,
+                          prev === 0 ? image.length - 1 : prev - 1,
                         );
                       }}
                     >
@@ -221,7 +276,7 @@ export default function ProductPage() {
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedImageIndex((prev) =>
-                          prev === product.images.length - 1 ? 0 : prev + 1,
+                          prev === image.length - 1 ? 0 : prev + 1,
                         );
                       }}
                     >
@@ -232,9 +287,9 @@ export default function ProductPage() {
               </div>
 
               {/* Thumbnail Navigation */}
-              {product.images.length > 1 && (
+              {image.length > 1 && (
                 <div className="flex gap-2 mt-4 justify-center overflow-x-auto">
-                  {product.images.map((image, index) => (
+                  {image.map((image, index) => (
                     <div
                       key={index}
                       className={`w-16 h-16 rounded border-2 cursor-pointer transition-all flex-shrink-0 ${
@@ -258,9 +313,9 @@ export default function ProductPage() {
               )}
 
               {/* Image Counter */}
-              {product.images.length > 1 && (
+              {image.length > 1 && (
                 <div className="text-gray-800 text-center mt-2 bg-white bg-opacity-80 rounded-full px-3 py-1 backdrop-blur-sm inline-block">
-                  {selectedImageIndex + 1} / {product.images.length}
+                  {selectedImageIndex + 1} / {image.length}
                 </div>
               )}
             </div>

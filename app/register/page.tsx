@@ -19,12 +19,13 @@ export default function RegisterPage() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: DOMPurify.sanitize(value),
-
     }));
   };
 
@@ -39,32 +40,29 @@ export default function RegisterPage() {
     setIsLoading(true);
     setMessage("");
     setIsError(false);
-    console.log("formData", formData)
-    console.log("selectedImage", selectedImage)
+    console.log("formData", formData);
+    console.log("selectedImage", selectedImage);
 
     try {
       const formDataToSend = new FormData();
-      
+
       // Add all form fields
 
       const formdata = new FormData();
-      Object.entries(formData).forEach(([key, value])=>{
-        if(key === "image"){
-          if(selectedImage){
-            formdata.append('image', selectedImage);
+      Object.entries(formData).forEach(([key, value]) => {
+        if (key === "image") {
+          if (selectedImage) {
+            formdata.append("image", selectedImage);
+          } else {
+            formdata.append("image", "https://i.pravatar.cc/150?img=3");
           }
-          else{
-            formdata.append('image', "https://i.pravatar.cc/150?img=3");
-          }
-        }
-        else {
-          if (typeof value === "string"){
+        } else {
+          if (typeof value === "string") {
             formdata.append(key, value);
-          }
-          else{
+          } else {
           }
         }
-      })
+      });
       const somedata0 = {
         name: formData.name,
         surname: formData.surname,
@@ -72,10 +70,10 @@ export default function RegisterPage() {
         email: formData.email,
         password: formData.password,
         phone: formData.phone,
-        image: "a"
-      }
-      
-      console.log("formData0", formdata)
+        image: "a",
+      };
+
+      console.log("formData0", formdata);
       // if(selectedImage){
       //   const somedata0 = {
       //     name: formData.name,
@@ -94,7 +92,6 @@ export default function RegisterPage() {
       //   console.log("data", data)
       // }
 
-
       const response = await fetch("http://localhost:3000/auth", {
         method: "POST",
         headers: {
@@ -103,11 +100,11 @@ export default function RegisterPage() {
         body: JSON.stringify(somedata0),
       });
 
-      console.log("response", response)
+      console.log("response", response);
 
       const res2 = await response.json();
 
-      if(res2.success === false){
+      if (res2.success === false) {
         setMessage("ანგარიში უკვე გამოყენებულია!");
         setIsError(true);
         setIsLoading(false);
@@ -116,29 +113,28 @@ export default function RegisterPage() {
 
       // console.log("cookie", res2.accesstoken);
 
-      console.log("res2", res2.owner)
+      console.log("res2", res2.owner);
 
       const formdata1 = new FormData();
-      if(selectedImage){
+      if (selectedImage) {
         formdata1.append("file", selectedImage);
         formdata1.append("owner", res2.owner);
-      }
-      else{
+      } else {
         formdata1.append("image", "https://i.pravatar.cc/150?img=3");
       }
 
-      console.log("formdata1", formdata1)
+      console.log("formdata1", formdata1);
 
       const res1 = await fetch("api/images", {
         method: "POST",
         body: formdata1,
-      })
+      });
 
-      console.log("res1", res1)
+      console.log("res1", res1);
 
       const data = await res2;
 
-      console.log("data", data)
+      console.log("data", data);
 
       if (res2.success === true) {
         setMessage("თქვენი ანგარიში წარმატებით შეიქმნა!");
@@ -151,27 +147,30 @@ export default function RegisterPage() {
           phone: "",
         });
         console.log(response.headers);
-        const headers = response.headers.get("ACCESS-TOKEN")
-        if(headers === null){
-          setIsError(true)
-          setMessage("შიდა სერვერის პრობლემა!")
+        const headers = response.headers.get("ACCESS-TOKEN");
+        if (headers === null) {
+          setIsError(true);
+          setMessage("შიდა სერვერის პრობლემა!");
         }
-          // Only set the cookie if headers is a valid string
-          const res_som = await fetch("api/cookies/token-set", {
-            method: "POST",
-            headers: { "ACCESS-TOKEN": headers as string }
-          });
-          const res_som_json = await res_som.json();
-          console.log(res_som_json);
-          const res_som_json_boolean = res_som_json?.success;
-          if(res_som_json_boolean === false){
-            alert("hah");
-          }
-          window.location.href = "/feed";
+        // Only set the cookie if headers is a valid string
+        const res_som = await fetch("api/cookies/token-set", {
+          method: "POST",
+          headers: { "ACCESS-TOKEN": headers as string },
+        });
+        const res_som_json = await res_som.json();
+        console.log(res_som_json);
+        const res_som_json_boolean = res_som_json?.success;
+        if (res_som_json_boolean === false) {
+          alert("hah");
+        }
+        window.location.href = "/feed";
 
         setSelectedImage(null);
       } else {
-        setMessage(data.error || "User already exists! (or there is some internal error)");
+        setMessage(
+          data.error ||
+            "User already exists! (or there is some internal error)",
+        );
         setIsError(true);
       }
     } catch (error) {
@@ -213,10 +212,13 @@ export default function RegisterPage() {
                   </div>
                   პირადი ინფორმაცია
                 </h2>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="name"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       სახელი *
                     </label>
                     <input
@@ -230,9 +232,12 @@ export default function RegisterPage() {
                       placeholder="მიუთითეთ თქვენი სახელი"
                     />
                   </div>
-                  
+
                   <div className="space-y-1">
-                    <label htmlFor="surname" className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="surname"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       გვარი *
                     </label>
                     <input
@@ -257,9 +262,12 @@ export default function RegisterPage() {
                   </div>
                   თქვენს შესახებ
                 </h2>
-                
+
                 <div className="space-y-1">
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="description"
+                    className="block text-sm font-medium text-gray-700"
+                  >
                     აღწერა *
                   </label>
                   <textarea
@@ -283,9 +291,12 @@ export default function RegisterPage() {
                   </div>
                   პროფილის სურათი
                 </h2>
-                
+
                 <div className="space-y-1">
-                  <label htmlFor="image" className="block text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="image"
+                    className="block text-sm font-medium text-gray-700"
+                  >
                     ატვირთეთ სურათი
                   </label>
                   <div className="relative">
@@ -300,8 +311,16 @@ export default function RegisterPage() {
                     {selectedImage && (
                       <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded-lg">
                         <p className="text-xs text-green-700 flex items-center">
-                          <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                          <svg
+                            className="w-3 h-3 mr-1"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                              clipRule="evenodd"
+                            />
                           </svg>
                           არჩეულია: {selectedImage.name}
                         </p>
@@ -319,10 +338,13 @@ export default function RegisterPage() {
                   </div>
                   საკონტაქტო ინფორმაცია
                 </h2>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       ელ-ფოსტა *
                     </label>
                     <input
@@ -336,9 +358,12 @@ export default function RegisterPage() {
                       placeholder="example@email.com"
                     />
                   </div>
-                  
+
                   <div className="space-y-1">
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="phone"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       ტელეფონი *
                     </label>
                     <input
@@ -363,9 +388,12 @@ export default function RegisterPage() {
                   </div>
                   უსაფრთხოება
                 </h2>
-                
+
                 <div className="space-y-1">
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-gray-700"
+                  >
                     პაროლი *
                   </label>
                   <input
@@ -386,19 +414,37 @@ export default function RegisterPage() {
 
               {/* Message Display */}
               {message && (
-                <div className={`mb-4 p-3 rounded-lg border ${
-                  isError 
-                    ? "bg-red-50 border-red-200 text-red-700" 
-                    : "bg-green-50 border-green-200 text-green-700"
-                }`}>
+                <div
+                  className={`mb-4 p-3 rounded-lg border ${
+                    isError
+                      ? "bg-red-50 border-red-200 text-red-700"
+                      : "bg-green-50 border-green-200 text-green-700"
+                  }`}
+                >
                   <div className="flex items-center">
                     {isError ? (
-                      <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     ) : (
-                      <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     )}
                     <span className="text-sm">{message}</span>

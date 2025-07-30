@@ -25,7 +25,7 @@ export default function Home() {
         {/* Sidebar */}
         {/* <Sidebar /> */}
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }

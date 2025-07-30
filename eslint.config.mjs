@@ -17,9 +17,9 @@ const compat = new FlatCompat({
       "@typescript-eslint/no-empty-function": "off",
       "@typescript-eslint/no-empty-object-type": "off",
       "@typescript-eslint/": "off",
-      "react/no-unescaped-entities": ["error", { "forbid": [">", "}"] }]
-    }
-  }
+      "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
+    },
+  },
 });
 
 const eslintConfig = [

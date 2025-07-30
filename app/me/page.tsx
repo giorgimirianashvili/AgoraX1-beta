@@ -43,11 +43,11 @@ export default function SellerProfile({
 }) {
   const [seller, setSeller] = useState<Seller | null>(null);
   const [loading, setLoading] = useState(true);
-  const [image, setImage] = useState('');
+  const [image, setImage] = useState("");
 
-  const verified = true;
+  const verified = false;
 
-  async function handleSignOut(){
+  async function handleSignOut() {
     const _ = await fetch("/api/cookies/token-del");
     window.location.href = "/";
   }
@@ -56,7 +56,7 @@ export default function SellerProfile({
     const loadSeller = async () => {
       const resolvedParams = await params;
 
-      const getcookie = await fetch("/api/cookies/token-get")
+      const getcookie = await fetch("/api/cookies/token-get");
       const getcookiejson = await getcookie.json();
       console.log(getcookiejson);
 
@@ -73,14 +73,16 @@ export default function SellerProfile({
       const user0 = await fetch("http://localhost:3000/user", {
         method: "POST",
         headers: {
-          "access-token": getcookiejson.consent as string
-        }
+          "access-token": getcookiejson.consent as string,
+        },
       });
 
       const user1 = await user0.json();
 
       // Mock data - replace with actual API call
-      const response = await fetch(`http://localhost:3000/auth/${user1.identifier}`);
+      const response = await fetch(
+        `http://localhost:3000/auth/${user1.identifier}`,
+      );
       const data = await response.json();
       console.log("data", data);
 
@@ -91,18 +93,19 @@ export default function SellerProfile({
       setSeller(data);
       setLoading(false);
 
+      const imageresponse = await fetch(
+        `http://localhost:3000/image/${user1.identifier}`,
+        {},
+      );
 
-      const imageresponse = await fetch(`http://localhost:3000/image/${user1.identifier}`, {
-      });
-
-      console.log('image0', imageresponse);
+      console.log("image0", imageresponse);
 
       const image0 = await imageresponse.blob();
 
-      console.log('image1', image0)
+      console.log("image1", image0);
       setImage(URL.createObjectURL(image0));
 
-      if(image === undefined){
+      if (image === undefined) {
         return;
       }
 
@@ -158,7 +161,7 @@ export default function SellerProfile({
     );
   }
 
-  console.log(seller.profilepic)
+  console.log(seller.profilepic);
 
   return (
     <div>
@@ -189,17 +192,37 @@ export default function SellerProfile({
                     <p className="text-gray-600 text-sm flex items-center justify-center lg:justify-start gap-1">
                       Verified Seller
                       <span className="inline-flex items-center justify-center w-4 h-4 bg-green-500 rounded-full">
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 8l3 3 5-5" />
+                        <svg
+                          className="w-3 h-3 text-white"
+                          fill="none"
+                          viewBox="0 0 16 16"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 8l3 3 5-5"
+                          />
                         </svg>
                       </span>
                     </p>
                   ) : (
                     <p className="text-red-600 text-sm flex items-center justify-center lg:justify-start gap-1">
-                      Unverified Seller
+                      <a href="/email-verification">Unverified Seller</a>
                       <span className="inline-flex items-center justify-center w-4 h-4 bg-red-500 rounded-full">
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 4l8 8M12 4l-8 8" />
+                        <svg
+                          className="w-3 h-3 text-white"
+                          fill="none"
+                          viewBox="0 0 16 16"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4 4l8 8M12 4l-8 8"
+                          />
                         </svg>
                       </span>
                     </p>
@@ -386,7 +409,10 @@ export default function SellerProfile({
                     Upload product:
                   </h3>
                   <div className="space-y-3">
-                    <a href="/products/upload" className="flex items-center space-x-3 p-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors duration-200 cursor-pointer">
+                    <a
+                      href="/products/upload"
+                      className="flex items-center space-x-3 p-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors duration-200 cursor-pointer"
+                    >
                       {/* <div className="w-2 h-2 bg-green-500 rounded-full"></div> */}
                       <Plus className="text-green-500"></Plus>
                       <div>
@@ -422,7 +448,7 @@ export default function SellerProfile({
           </div>
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 }
