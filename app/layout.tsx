@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SportsX",
+  title: "AgoraX",
   description:
     "E-commerce for sports' accessories",
 };

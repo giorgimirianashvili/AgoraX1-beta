@@ -26,58 +26,60 @@ export default function Navbar() {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <Link href="/" className="text-2xl font-bold text-blue-600">
-                SportsX.ge
+              <Link href="/" className="text-2xl font-bold text-red-600">
+                AgoraX
               </Link>
             </div>
             <div className="hidden md:block ml-10">
               <div className="flex items-baseline space-x-4">
                 <Link
                   href="/"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
                   მთავარი
                 </Link>
                 <Link
                   href="/feed"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
-                  ნივთები
+                  For You
                 </Link>
                 <Link
                   href="/mine"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
-                  ჩემები
+                  პარტიები
                 </Link>
                 <Link
                   href="/logs"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
-                  ჩვენს შესახებ
+                  მონაცემები
                 </Link>
                 <Link
                   href="/contact"
-                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
-                  კონტაქტი
+                  მეტი
                 </Link>
               </div>
             </div>
           </div>
 
+          
+
           <div className="hidden md:flex items-center space-x-4">
             {hasCookie === false && (
               <Link
                 href="/login"
-                className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
               >
                 შესვლა
               </Link>
             )}
             <Link
               href="/me"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
             >
               პროფილი
             </Link>
@@ -122,31 +124,31 @@ export default function Navbar() {
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t border-gray-200">
             <Link
               href="/"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+              className="text-gray-700 hover:text-bluered600 block px-3 py-2 rounded-md text-base font-medium"
             >
               მთავარი
             </Link>
             <Link
               href="/features"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+              className="text-gray-700 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium"
             >
               ნივთები
             </Link>
             <Link
               href="/pricing"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+              className="text-gray-700 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium"
             >
               ჩემები
             </Link>
             <Link
               href="/about"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+              className="text-gray-700 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium"
             >
               ჩვენს შესახებ
             </Link>
             <Link
               href="/contact"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+              className="text-gray-700 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium"
             >
               კონტაქტი
             </Link>
@@ -154,14 +156,14 @@ export default function Navbar() {
               {hasCookie === false && (
                 <Link
                   href="/login"
-                  className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
+                  className="text-gray-700 hover:text-red-600 block px-3 py-2 rounded-md text-base font-medium"
                 >
                   შესვლა
                 </Link>
               )}
               <Link
                 href="/me"
-                className="bg-blue-600 hover:bg-blue-700 text-white block px-3 py-2 rounded-md text-base font-medium w-full text-left mt-2"
+                className="bg-red-600 hover:bg-red-700 text-white block px-3 py-2 rounded-md text-base font-medium w-full text-left mt-2"
               >
                 ანგარიში
               </Link>

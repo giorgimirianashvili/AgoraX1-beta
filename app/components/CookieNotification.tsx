@@ -74,14 +74,14 @@ export default function CookieNotification() {
               ჩვენი ვებსაიტის გამოყენებით თქვენ ეთანხმებით ჩვენს{" "}
               <a
                 href="/privacy"
-                className="text-blue-600 hover:text-blue-800 underline"
+                className="text-red-600 hover:text-red-800 underline"
               >
                 კონფიდენციალურობის პოლიტიკას
               </a>{" "}
               და{" "}
               <a
                 href="/cookies"
-                className="text-blue-600 hover:text-blue-800 underline"
+                className="text-red-600 hover:text-red-800 underline"
               >
                 cookies-ების გამოყენებას
               </a>
@@ -98,7 +98,7 @@ export default function CookieNotification() {
           </button>
           <button
             onClick={handleAccept}
-            className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
             მიღება
           </button>

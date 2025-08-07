@@ -194,7 +194,7 @@ export default function RegisterPage() {
               ან{" "}
               <Link
                 href="/login"
-                className="font-semibold text-blue-600 hover:text-blue-700 transition-colors duration-200"
+                className="font-semibold text-red-600 hover:text-red-700 transition-colors duration-200"
               >
                 შედით უკვე არსებულ ანგარიშზე
               </Link>
@@ -456,7 +456,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold py-3 px-4 rounded-lg hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.01]"
+                className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold py-3 px-4 rounded-lg hover:from-red-700 hover:to-red-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.01]"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center">

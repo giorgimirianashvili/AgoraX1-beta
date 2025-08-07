@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
   console.log("token", token);
 
   if (token === undefined) {
-    if (request.nextUrl.pathname === "/me" && token === undefined) {
+    if ((request.nextUrl.pathname === "/me" || request.nextUrl.pathname === "/products/upload")&& token === undefined) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
     return NextResponse.next();
@@ -33,6 +33,27 @@ export async function middleware(request: NextRequest) {
     }
     return NextResponse.next();
   }
+
+  console.log(request.nextUrl.pathname);
+
+  // if(request.nextUrl.pathname === "/products/upload"){
+  //   const res0 = await fetch("http://localhost:3000/ver", {
+  //     method: "POST",
+  //     headers: {
+  //       "access-token": token.value ?? ""
+  //     },
+  //     body: ""
+  //   });
+  //   console.log("res1", res0);
+  //   const res1 = await res0.json();
+  //   if(res1.success === true){
+  //     return NextResponse.next();
+  //   } 
+  //   return NextResponse.redirect(new URL("/", request.url));
+
+
+
+  // }
 
   // const params = request.nextUrl.pathname.split("/");
   // console.log("params", params);

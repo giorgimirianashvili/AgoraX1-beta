@@ -12,7 +12,7 @@ export default function StatsSection() {
       ),
       label: "ფილტრები",
       description:
-        "თქვენ შეგიძლიათ დაასეივოთ ყველაზე ხშირად გამოყენებული ფილტრები",
+        "თქვენ შეგიძლიათ დაასეივოთ ყველაზე ხშირად გამოყენებული ფილტრები და გაფილტროთ ინფორმაცია.",
     },
     {
       icon: (
@@ -59,7 +59,7 @@ export default function StatsSection() {
   ];
 
   return (
-    <div className="bg-gradient-to-r from-blue-600 to-purple-600 py-20 px-6">
+    <div className="bg-gradient-to-r from-red-500 to-red-600 py-20 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-white mb-4">

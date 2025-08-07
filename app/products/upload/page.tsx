@@ -90,7 +90,7 @@ export default function UploadProductPage() {
       <div className="flex-1 flex flex-col items-center justify-center py-8 px-4">
         <div className="max-w-6xl w-full mx-auto bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row">
           {/* Left Side - Uploaded Images Preview */}
-          <div className="lg:w-1/3 bg-gradient-to-br from-blue-50 to-indigo-100 p-6 lg:p-8 flex flex-col items-center lg:items-start">
+          <div className="lg:w-1/3 bg-gradient-to-br from-red-400 to-red-500 p-6 lg:p-8 flex flex-col items-center lg:items-start">
             <h2 className="text-xl font-bold text-gray-800 mb-4 w-full text-center lg:text-left">
               Image Previews
             </h2>
@@ -116,12 +116,12 @@ export default function UploadProductPage() {
           {/* Right Side - Upload Form */}
           <div className="lg:w-2/3 p-6 lg:p-8 flex flex-col">
             <h1 className="text-2xl font-bold mb-6 text-black">
-              Upload New Product
+              ახალი პოსტი:
             </h1>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-gray-700 font-medium mb-1">
-                  Name
+                  სათაური:
                 </label>
                 <input
                   type="text"
@@ -134,19 +134,19 @@ export default function UploadProductPage() {
               </div>
               <div>
                 <label className="block text-gray-700 font-medium mb-1">
-                  Description
+                  ტექსტი:
                 </label>
                 <textarea
                   name="description"
                   value={form.description}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                  className="w-full border border-gray-300 h-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                   rows={3}
                   required
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> */}
+                {/* <div>
                   <label className="block text-gray-700 font-medium mb-1">
                     Weight
                   </label>
@@ -158,8 +158,8 @@ export default function UploadProductPage() {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                     required
                   />
-                </div>
-                <div>
+                </div> */}
+                {/* <div>
                   <label className="block text-gray-700 font-medium mb-1">
                     Price (₾)
                   </label>
@@ -173,9 +173,9 @@ export default function UploadProductPage() {
                     min="0"
                     step="0.01"
                   />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div> */}
+              {/* </div> */}
+              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-700 font-medium mb-1">
                     Brand
@@ -202,8 +202,8 @@ export default function UploadProductPage() {
                     required
                   />
                 </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              </div> */}
+              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-700 font-medium mb-1">
                     Dimensions
@@ -231,10 +231,10 @@ export default function UploadProductPage() {
                     placeholder="Comma separated"
                   />
                 </div>
-              </div>
+              </div> */}
               <div>
                 <label className="block text-gray-700 font-medium mb-1">
-                  Product Images
+                  სურათები
                 </label>
                 <input
                   type="file"
@@ -246,7 +246,7 @@ export default function UploadProductPage() {
               </div>
               <button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200"
+                className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200"
               >
                 Upload Product
               </button>
