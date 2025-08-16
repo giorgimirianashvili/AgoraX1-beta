@@ -16,6 +16,7 @@ datasource db {
 model user {
   id    String    @id @default(uuid()) @db.Uuid() // For UUID
   name String
+  identifier String
   surname String
   dob String
   email String
@@ -23,7 +24,7 @@ model user {
   post_id String[]
   like_id String[]
   comments Json[]
-  dislike_id String
+  dislike_id String[]
 }
 
 model post {

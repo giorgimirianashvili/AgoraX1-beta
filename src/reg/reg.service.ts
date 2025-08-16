@@ -1,15 +1,50 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateRegDto } from './dto/create-reg.dto';
 import { UpdateRegDto } from './dto/update-reg.dto';
+import { PrismaService } from 'prisma/prisma.service';
+import { BufferMod } from 'services/buffercombinator.service';
+import { Encrypt0r } from 'services/universalEncryptor/universalEncryptor.service';
+import { API0, API0ENUM } from './dto/api0.dto';
 
 @Injectable()
 export class RegService {
-  async create(createRegDto: CreateRegDto) {
-    return 'This action adds a new reg';
+  constructor(
+    private ps: PrismaService,
+    private bm: BufferMod,
+    private enc: Encrypt0r,
+  ) {}
+  async create(createRegDto: CreateRegDto): Promise<API0> {
+    const hash0: string | InternalServerErrorException =
+      await this.enc.createSha256(
+        this.bm.NormalCombination(
+          createRegDto.name,
+          createRegDto.surname,
+          createRegDto.email,
+        ),
+      );
+    if (hash0 instanceof InternalServerErrorException) {
+      return { message: API0ENUM.err, error: hash0.message, data: null };
+    }
+    const res0 = await this.ps.user.findMany({ where: { identifier: hash0 } });
+    if (res0.length === 0) {
+      const passwd0 = await this.enc.encryptWithsalt(createRegDto.password, 10);
+      var _ = await this.ps.user.create({
+        data: {
+          name: createRegDto.name,
+          identifier: hash0,
+          surname: createRegDto.surname,
+          email: createRegDto.email,
+          dob: createRegDto.dob,
+          password: passwd0,
+        },
+      });
+      return { message: API0ENUM.all_ok, error: null, data: 'User created!' };
+    }
+    return { message: API0ENUM.err, error: 'User already exists!', data: null };
   }
 
-  findAll() {
-    return `This action returns all reg`;
+  async findAll() {
+    return this.ps.user.findMany();
   }
 
   findOne(id: number) {

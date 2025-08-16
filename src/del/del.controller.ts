@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { DelService } from './del.service';
 import { CreateDelDto } from './dto/create-del.dto';
 import { UpdateDelDto } from './dto/update-del.dto';

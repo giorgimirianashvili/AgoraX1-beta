@@ -12,7 +12,17 @@ import { CommentModule } from './comment/comment.module';
 import { RepostModule } from './repost/repost.module';
 
 @Module({
-  imports: [RegModule, DelModule, AuthModule, BlogModule, UsersModule, LikeModule, DislikeModule, CommentModule, RepostModule],
+  imports: [
+    RegModule,
+    DelModule,
+    AuthModule,
+    BlogModule,
+    UsersModule,
+    LikeModule,
+    DislikeModule,
+    CommentModule,
+    RepostModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
