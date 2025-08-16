@@ -4,7 +4,7 @@ import { UpdateRegDto } from './dto/update-reg.dto';
 
 @Injectable()
 export class RegService {
-  create(createRegDto: CreateRegDto) {
+  async create(createRegDto: CreateRegDto) {
     return 'This action adds a new reg';
   }
 

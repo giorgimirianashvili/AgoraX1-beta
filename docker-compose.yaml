@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: agorax
+      POSTGRES_PASSWORD: delta
+      POSTGRES_DB: blank
+    ports:
+      - '5428:5432'
+
+  redis:
+    image: redis
+    restart: always
+    ports:
+      - '6378:6379'

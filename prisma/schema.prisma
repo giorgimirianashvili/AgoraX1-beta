@@ -12,3 +12,29 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model user {
+  id    String    @id @default(uuid()) @db.Uuid() // For UUID
+  name String
+  surname String
+  dob String
+  email String
+  password String
+  post_id String[]
+  like_id String[]
+  comments Json[]
+  dislike_id String
+}
+
+model post {
+  id    String    @id @default(uuid()) @db.Uuid() // For UUID
+  title String
+  content String
+  likes Json[]
+  dislikes Json[]
+  comments Json[]
+  author String
+  hasMultipleAuthors Boolean @default(false)
+  authors String[]
+  isAnonymous Boolean @default(false)
+}
