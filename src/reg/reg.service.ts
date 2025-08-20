@@ -5,6 +5,7 @@ import { PrismaService } from 'prisma/prisma.service';
 import { BufferMod } from 'services/buffercombinator.service';
 import { Encrypt0r } from 'services/universalEncryptor/universalEncryptor.service';
 import { API0, API0ENUM } from './dto/api0.dto';
+import { stringify } from 'querystring';
 
 @Injectable()
 export class RegService {
@@ -28,7 +29,7 @@ export class RegService {
     const res0 = await this.ps.user.findMany({ where: { identifier: hash0 } });
     if (res0.length === 0) {
       const passwd0 = await this.enc.encryptWithsalt(createRegDto.password, 10);
-      var _ = await this.ps.user.create({
+      const t0 = await this.ps.user.create({
         data: {
           name: createRegDto.name,
           identifier: hash0,
@@ -38,7 +39,8 @@ export class RegService {
           password: passwd0,
         },
       });
-      return { message: API0ENUM.all_ok, error: null, data: 'User created!' };
+      console.log(t0);
+      return { message: API0ENUM.all_ok, error: null, data: t0.identifier };
     }
     return { message: API0ENUM.err, error: 'User already exists!', data: null };
   }
