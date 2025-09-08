@@ -20,7 +20,10 @@ import { Encrypt0r } from 'services/universalEncryptor/universalEncryptor.servic
 
 @Controller('reg')
 export class RegController {
-  constructor(private readonly regService: RegService, private enc: Encrypt0r) {}
+  constructor(
+    private readonly regService: RegService,
+    private enc: Encrypt0r,
+  ) {}
 
   @Post()
   async create(@Body() createRegDto: CreateRegDto, @Res() res: Response) {
@@ -35,11 +38,19 @@ export class RegController {
         .json({ error: res0.error });
     }
 
-    const res1: string | InternalServerErrorException = await this.enc.encrypt(res0.data, '/Users/giorgi/Developer/agorax1/back/agorax_v1/keys/public0.pem');
-    if(res1 instanceof InternalServerErrorException){
-      return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({message: "Error"});
+    const res1: string | InternalServerErrorException = await this.enc.encrypt(
+      res0.data,
+      '/Users/giorgi/Developer/agorax1/back/agorax_v1/keys/public0.pem',
+    );
+    if (res1 instanceof InternalServerErrorException) {
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json({ message: 'Error' });
     }
-    return res.status(HttpStatus.OK).setHeader("identifier", res1).json({ message: `All ok!, ${res0.data})` });
+    return res
+      .status(HttpStatus.OK)
+      .setHeader('identifier', res1)
+      .json({ message: `All ok!, ${res0.data})` });
   }
 
   @Get()
@@ -62,3 +73,7 @@ export class RegController {
     return this.regService.remove(+id);
   }
 }
+
+
+
+// bye!
