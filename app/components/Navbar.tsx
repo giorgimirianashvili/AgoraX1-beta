@@ -45,16 +45,16 @@ export default function Navbar() {
                   For You
                 </Link>
                 <Link
-                  href="/mine"
+                  href="/parties"
                   className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
                   პარტიები
                 </Link>
                 <Link
-                  href="/logs"
+                  href="/medias"
                   className="text-gray-700 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                 >
-                  მონაცემები
+                  მედია
                 </Link>
                 <Link
                   href="/contact"

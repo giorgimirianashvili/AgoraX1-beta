@@ -5,7 +5,7 @@ import { ArrowRightSquare } from "lucide-react";
 import Link from "next/link";
 
 export default function Sidebar() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
