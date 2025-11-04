@@ -52,26 +52,6 @@ export class RegController {
       .setHeader('identifier', res1)
       .json({ message: `All ok!, ${res0.data})` });
   }
-
-  @Get()
-  findAll() {
-    return this.regService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.regService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateRegDto: UpdateRegDto) {
-    return this.regService.update(+id, updateRegDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.regService.remove(+id);
-  }
 }
 
 

@@ -44,20 +44,4 @@ export class RegService {
     }
     return { message: API0ENUM.err, error: 'User already exists!', data: null };
   }
-
-  async findAll() {
-    return this.ps.user.findMany();
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} reg`;
-  }
-
-  update(id: number, updateRegDto: UpdateRegDto) {
-    return `This action updates a #${id} reg`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} reg`;
-  }
 }
