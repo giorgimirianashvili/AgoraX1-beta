@@ -20,6 +20,7 @@ model user {
   surname String
   dob String
   email String
+  reposts String[]
   password String
   post_id String[]
   like_id String[]

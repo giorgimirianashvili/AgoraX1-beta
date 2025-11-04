@@ -1,165 +1,152 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import * as forge from 'node-forge';
 import * as fs from 'fs';
-export class Encrypt1r {
-  // some notes implementation
-  async encryptWithsalt(data: any, saltRounds: number): Promise<string> {
-    const salt = await bcrypt.genSalt(saltRounds);
-    return await bcrypt.hash(data, salt);
-  }
-  async compareForSalt(data: any, encryptedData: string): Promise<boolean> {
-    return await bcrypt.compare(data, encryptedData);
-  }
 
-  async RsaKeysLoad(publicKey: string, privateKey: string) {
-    const publicKey0 = forge.pki.publicKeyFromPem(publicKey); // Load publik key.
-    const privateKey0 = forge.pki.privateKeyFromPem(privateKey); // Load private key.
-    return { publickey: publicKey0, privatekey: privateKey0 };
-  }
-
-  async RsaEncrypt(
-    data: string,
-    publicKey: forge.pki.PublicKey,
-  ): Promise<string> {
-    const encrypted = publicKey.encrypt(data, 'RSA-OAEP');
-    return forge.util.encode64(encrypted);
-  }
-
-  async RsaDecrypt(
-    data: string,
-    privateKey: forge.pki.PrivateKey,
-  ): Promise<string> {
-    const encryptedBytes = forge.util.decode64(data);
-    const decrypted = privateKey.decrypt(encryptedBytes, 'RSA-OAEP');
-    return decrypted;
-  }
-
-  async generateKeyAndIv(
-    key0: number,
-    iv0: number,
-  ): Promise<object | InternalServerErrorException> {
-    const key = crypto.randomBytes(key0);
-    const iv = crypto.randomBytes(iv0);
-    return { key: key, iv: iv };
-  }
-
-  async generateKey(key0: number): Promise<Buffer> {
-    const key = crypto.randomBytes(key0);
-    return key;
-  }
-
-  async generateIv(iv0: number): Promise<Buffer> {
-    const iv = crypto.randomBytes(iv0);
-    return iv;
-  }
-
-  async encryptgcm(
-    data: any,
-    key: Buffer,
-    iv: Buffer,
-  ): Promise<{
-    encryptedData: string | null;
-    authTag: Buffer | null;
-    error: InternalServerErrorException | null;
-  }> {
+export class SecureEncryptor {
+  // ----- PASSWORD HASHING -----
+  async hashPassword(password: string, saltRounds = 12): Promise<string> {
     try {
-      const dataString = typeof data === 'string' ? data : String(data);
-      const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-      let encrypted = cipher.update(dataString, 'utf-8');
-      encrypted = Buffer.concat([encrypted, cipher.final()]);
-      const authTag = cipher.getAuthTag();
-      const encrypted0 = encrypted.toString('base64');
-      return { encryptedData: encrypted0, authTag: authTag, error: null };
-    } catch (error) {
-      return {
-        encryptedData: null,
-        authTag: null,
-        error: new InternalServerErrorException('Encryption failed'),
-      };
+      const salt = await bcrypt.genSalt(saltRounds);
+      return await bcrypt.hash(password, salt);
+    } catch {
+      throw new InternalServerErrorException('Password hashing failed');
     }
   }
 
-  async decryptgcm(
-    data: Buffer,
-    authTag: any,
-    key: Buffer,
-    iv: Buffer,
-  ): Promise<string | InternalServerErrorException> {
+  async comparePassword(password: string, hash: string): Promise<boolean> {
+    try {
+      return await bcrypt.compare(password, hash);
+    } catch {
+      throw new InternalServerErrorException('Password comparison failed');
+    }
+  }
+
+  // ----- SHA-256 HASH -----
+  async sha256(data: string): Promise<string> {
+    try {
+      return crypto.createHash('sha256').update(data).digest('hex');
+    } catch {
+      throw new InternalServerErrorException('SHA-256 hashing failed');
+    }
+  }
+
+  // ----- AES-GCM SYMMETRIC ENCRYPTION -----
+  generateAesKey(length = 32): Buffer {
+    return crypto.randomBytes(length);
+  }
+
+  generateIv(length = 12): Buffer {
+    return crypto.randomBytes(length); // 96-bit recommended for GCM
+  }
+
+  encryptAesGcm(data: string, key: Buffer, iv: Buffer): { ciphertext: string; authTag: string } {
+    try {
+      const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+      const encrypted = Buffer.concat([cipher.update(data, 'utf-8'), cipher.final()]);
+      const authTag = cipher.getAuthTag();
+      return {
+        ciphertext: encrypted.toString('base64'),
+        authTag: authTag.toString('base64'),
+      };
+    } catch {
+      throw new InternalServerErrorException('AES-GCM encryption failed');
+    }
+  }
+
+  decryptAesGcm(ciphertext: string, authTag: string, key: Buffer, iv: Buffer): string {
     try {
       const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-      decipher.setAuthTag(authTag);
-      let decrypted = decipher.update(data);
-      decrypted = Buffer.concat([decrypted, decipher.final()]);
+      decipher.setAuthTag(Buffer.from(authTag, 'base64'));
+      const decrypted = Buffer.concat([
+        decipher.update(Buffer.from(ciphertext, 'base64')),
+        decipher.final(),
+      ]);
       return decrypted.toString('utf-8');
-    } catch (error) {
-      return new InternalServerErrorException(error);
+    } catch {
+      throw new InternalServerErrorException('AES-GCM decryption failed');
     }
   }
 
-  async encrypt(
-    data: string,
-    publicKeyPath: string,
-  ): Promise<string | InternalServerErrorException> {
+  // ----- RSA KEY MANAGEMENT -----
+  loadPublicKey(path: string): crypto.KeyObject {
     try {
-      const buffer0 = Buffer.from(data, 'utf-8');
-      const key0: any = fs.readFileSync(publicKeyPath, 'utf-8');
-      const encrypted0 = crypto.publicEncrypt(
-        {
-          key: key0,
-          padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, // Added padding for better security.
-        },
-        buffer0,
-      );
-      return encrypted0.toString('base64');
-    } catch (error) {
-      return new InternalServerErrorException(error);
+      const keyPem = fs.readFileSync(path, 'utf-8');
+      return crypto.createPublicKey(keyPem);
+    } catch {
+      throw new InternalServerErrorException('Failed to load RSA public key');
     }
   }
-  async decrypt(
-    data: string,
-    privateKeyPath: string,
-  ): Promise<string | InternalServerErrorException> {
+
+  loadPrivateKey(path: string): crypto.KeyObject {
     try {
-      const buffer0 = Buffer.from(data, 'base64');
-      const decrypted0 = crypto.privateDecrypt(
+      const keyPem = fs.readFileSync(path, 'utf-8');
+      return crypto.createPrivateKey(keyPem);
+    } catch {
+      throw new InternalServerErrorException('Failed to load RSA private key');
+    }
+  }
+
+  generateRsaKeyPair(): { publicKey: string; privateKey: string } {
+    try {
+      const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+        publicKeyEncoding: { type: 'spki', format: 'pem' },
+        privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      });
+      return { publicKey, privateKey };
+    } catch {
+      throw new InternalServerErrorException('RSA key generation failed');
+    }
+  }
+
+  // ----- HYBRID RSA + AES ENCRYPTION -----
+  encryptHybrid(data: string, publicKeyPath: string): { encryptedKey: string; ciphertext: string; iv: string } {
+    try {
+      // Generate random AES key + IV
+      const aesKey = this.generateAesKey();
+      const iv = this.generateIv();
+
+      // Encrypt data with AES-GCM
+      const { ciphertext, authTag } = this.encryptAesGcm(data, aesKey, iv);
+
+      // Encrypt AES key with RSA
+      const publicKey = this.loadPublicKey(publicKeyPath);
+      const encryptedKey = crypto.publicEncrypt(
         {
-          key: fs.readFileSync(privateKeyPath),
+          key: publicKey,
           padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
         },
-        buffer0,
+        aesKey,
       );
-      return decrypted0.toString('utf-8');
-    } catch (error) {
-      return new InternalServerErrorException(error);
+
+      return {
+        encryptedKey: encryptedKey.toString('base64'),
+        ciphertext,
+        iv: iv.toString('base64'),
+      };
+    } catch {
+      throw new InternalServerErrorException('Hybrid encryption failed');
     }
   }
 
-  async createSha256(
-    data: string,
-  ): Promise<string | InternalServerErrorException> {
+  decryptHybrid(encryptedKey: string, ciphertext: string, iv: string, privateKeyPath: string): string {
     try {
-      const hashedData = crypto.createHash('sha256').update(data).digest('hex');
-      return hashedData;
-    } catch (error) {
-      return new InternalServerErrorException(error);
+      const privateKey = this.loadPrivateKey(privateKeyPath);
+
+      // Decrypt AES key
+      const aesKey = crypto.privateDecrypt(
+        {
+          key: privateKey,
+          padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        },
+        Buffer.from(encryptedKey, 'base64'),
+      );
+
+      // Decrypt data
+      return this.decryptAesGcm(ciphertext, '', aesKey, Buffer.from(iv, 'base64'));
+    } catch {
+      throw new InternalServerErrorException('Hybrid decryption failed');
     }
-  }
-  // Default type for public key -> spki
-  // Default type for private key -> pkcs1
-  async GenerateKeyPairs() {
-    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
-      modulusLength: 2048, // RSA key size, 2048 is common
-      publicKeyEncoding: {
-        type: 'spki', // Public Key format
-        format: 'pem', // PEM encoding
-      },
-      privateKeyEncoding: {
-        type: 'pkcs1', // Private Key format
-        format: 'pem', // PEM encoding
-      },
-    });
-    return { publicKey, privateKey };
   }
 }
