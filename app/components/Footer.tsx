@@ -173,6 +173,11 @@ export default function Footer() {
                 By Giorgi Mirianashvili
               </p>
             </div>
+              <div className="flex space-x-6 mt-4 md:mt-0">
+                <p className="text-gray-400 text-sm transition-colors">
+                  Protected by the Orcas
+                </p>
+            </div>
           </div>
         </div>
       </div>
