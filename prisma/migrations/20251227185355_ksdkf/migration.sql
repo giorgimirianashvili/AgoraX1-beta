@@ -1,21 +1,23 @@
 -- CreateTable
-CREATE TABLE "public"."user" (
+CREATE TABLE "user" (
     "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
+    "identifier" TEXT NOT NULL,
     "surname" TEXT NOT NULL,
     "dob" TEXT NOT NULL,
     "email" TEXT NOT NULL,
+    "reposts" TEXT[],
     "password" TEXT NOT NULL,
     "post_id" TEXT[],
     "like_id" TEXT[],
     "comments" JSONB[],
-    "dislike_id" TEXT NOT NULL,
+    "dislike_id" TEXT[],
 
     CONSTRAINT "user_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "public"."post" (
+CREATE TABLE "post" (
     "id" UUID NOT NULL,
     "title" TEXT NOT NULL,
     "content" TEXT NOT NULL,
