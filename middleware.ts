@@ -4,11 +4,13 @@ import { NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get("Session-Token-0");
   console.log("token", token);
+  console.log("ey")
 
   if (token === undefined) {
     if ((request.nextUrl.pathname === "/me" || request.nextUrl.pathname === "/products/upload")&& token === undefined) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
+    console.log('next')
     return NextResponse.next();
   }
 
@@ -34,7 +36,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  console.log(request.nextUrl.pathname);
+  console.log('req->',request.nextUrl.pathname);
 
   // if(request.nextUrl.pathname === "/products/upload"){
   //   const res0 = await fetch("http://localhost:3000/ver", {
