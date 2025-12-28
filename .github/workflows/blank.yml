@@ -1,0 +1,25 @@
+name: Update README with latest data
+on:
+  schedule:
+    - cron: '0 * * * *' # every hour
+  workflow_dispatch: # allows manual triggering
+
+jobs:
+  update-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A PAT might be needed if the default token permissions are insufficient
+          token: ${{ secrets.REPO_PAT }} 
+      
+      - name: Run update script (e.g., Python/Bash)
+        run: |
+          # Commands to modify files go here (e.g., curl data, process files, etc.)
+          echo "New content at $(date)" > README.md
+          
+      - name: Commit and push changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Automated README update"
+          branch: main
