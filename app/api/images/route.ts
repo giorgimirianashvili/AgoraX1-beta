@@ -15,6 +15,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  console.log("imges")
   const fd0 = await request.formData();
   const image0: File | null | undefined = fd0.get("file") as
     | File

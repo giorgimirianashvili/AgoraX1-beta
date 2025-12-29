@@ -10,6 +10,7 @@ export default function RegisterPage() {
     name: "",
     surname: "",
     description: "",
+    dob: "",
     email: "",
     password: "",
     phone: "",
@@ -43,31 +44,33 @@ export default function RegisterPage() {
     console.log("formData", formData);
     console.log("selectedImage", selectedImage);
 
+    console.log("hey")
     try {
       const formDataToSend = new FormData();
 
       // Add all form fields
 
       const formdata = new FormData();
-      Object.entries(formData).forEach(([key, value]) => {
-        if (key === "image") {
-          if (selectedImage) {
-            formdata.append("image", selectedImage);
-          } else {
-            formdata.append("image", "https://i.pravatar.cc/150?img=3");
-          }
-        } else {
-          if (typeof value === "string") {
-            formdata.append(key, value);
-          } else {
-          }
-        }
-      });
+      // Object.entries(formData).forEach(([key, value]) => {
+      //   if (key === "image") {
+      //     if (selectedImage) {
+      //       formdata.append("image", selectedImage);
+      //     } else {
+      //       formdata.append("image", "https://i.pravatar.cc/150?img=3");
+      //     }
+      //   } else {
+      //     if (typeof value === "string") {
+      //       formdata.append(key, value);
+      //     } else {
+      //     }
+      //   }
+      // });
       const somedata0 = {
         name: formData.name,
         surname: formData.surname,
         description: formData.description,
         email: formData.email,
+        dob: "jsdf",
         password: formData.password,
         phone: formData.phone,
         image: "a",
@@ -92,7 +95,9 @@ export default function RegisterPage() {
       //   console.log("data", data)
       // }
 
-      const response = await fetch("http://localhost:3000/auth", {
+      console.log("here")
+
+      const response = await fetch("http://localhost:3000/reg", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -143,6 +148,7 @@ export default function RegisterPage() {
           surname: "",
           description: "",
           email: "",
+          dob: "lsndlnf",
           password: "",
           phone: "",
         });
