@@ -1,98 +1,169 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend Rebuild To-Do List
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## 🎯 Project: Political Discussion Platform Backend
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+### Phase 1: Initial Setup ⚙️
+- [ ] Create new NestJS project
+- [ ] Install all required dependencies
+  - [ ] Prisma & PostgreSQL adapter
+  - [ ] Passport & JWT
+  - [ ] bcrypt for password hashing
+  - [ ] class-validator & class-transformer
+  - [ ] @nestjs/config
+- [ ] Set up `.env` file with DATABASE_URL and JWT_SECRET
+- [ ] Configure `.gitignore` to exclude `.env` and `node_modules`
 
-## Description
+### Phase 2: Database Setup 🗄️
+- [ ] Initialize Prisma (`npx prisma init`)
+- [ ] Design database schema in `schema.prisma`
+  - [ ] User model (id, email, password, name, surname, phone, description, image)
+  - [ ] Post model (for political discussions)
+  - [ ] Comment model
+  - [ ] Like/Vote model
+  - [ ] Relationships between models
+- [ ] Run `npx prisma generate`
+- [ ] Run `npx prisma db push` or migrations
+- [ ] Test database connection
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+### Phase 3: Core Services 🔧
+- [ ] Create PrismaService
+  - [ ] Set up with @prisma/adapter-pg
+  - [ ] Implement OnModuleInit and OnModuleDestroy
+  - [ ] Add connection logging
+- [ ] Create PrismaModule and export PrismaService
+- [ ] Test PrismaService connection
 
-## Project setup
+### Phase 4: Authentication Module 🔐
+- [ ] **Registration** ✅ (Already completed)
+  - [ ] Create DTO for registration
+  - [ ] Hash passwords with bcrypt
+  - [ ] Validate unique email
+  - [ ] Return JWT token
+- [ ] **Login**
+  - [ ] Create login DTO
+  - [ ] Validate credentials
+  - [ ] Return JWT token
+- [ ] **JWT Strategy**
+  - [ ] Configure passport-jwt
+  - [ ] Create JWT strategy
+  - [ ] Validate token and extract user
+- [ ] **Auth Guard**
+  - [ ] Create JWT auth guard
+  - [ ] Test protected routes
+- [ ] **Cookie Verification** ✅ (Already completed)
+  - [ ] Verify JWT from cookies/headers
+  - [ ] Return user data
 
-```bash
-$ yarn install
-```
+### Phase 5: User Module 👤
+- [ ] Get user profile (by ID)
+- [ ] Update user profile
+- [ ] Upload/update profile image
+- [ ] Get current user info
+- [ ] Search users (for @mentions)
 
-## Compile and run the project
+### Phase 6: Posts Module 📝
+- [ ] Create post
+- [ ] Get all posts (feed)
+- [ ] Get post by ID
+- [ ] Update post (own posts only)
+- [ ] Delete post (own posts only)
+- [ ] Get posts by user
+- [ ] Pagination for feed
 
-```bash
-# development
-$ yarn run start
+### Phase 7: Comments Module 💬
+- [ ] Add comment to post
+- [ ] Get comments for post
+- [ ] Update comment (own comments only)
+- [ ] Delete comment (own comments only)
+- [ ] Nested replies (optional)
 
-# watch mode
-$ yarn run start:dev
+### Phase 8: Engagement Features 👍
+- [ ] Like/Unlike posts
+- [ ] Vote system (upvote/downvote)
+- [ ] Get like count
+- [ ] Check if user liked post
 
-# production mode
-$ yarn run start:prod
-```
+### Phase 9: Main Configuration 🔩
+- [ ] Configure CORS in `main.ts`
+  - [ ] Allow frontend origin (localhost:3001)
+  - [ ] Enable credentials
+- [ ] Set up global validation pipe
+- [ ] Configure global prefix (`/api`)
+- [ ] Add request logging middleware
+- [ ] Set up error handling
 
-## Run tests
+### Phase 10: File Upload 📤
+- [ ] Set up multer or file upload library
+- [ ] Create image upload endpoint
+- [ ] Validate file types (images only)
+- [ ] Resize/optimize images
+- [ ] Store files (local or cloud storage)
+- [ ] Return file URLs
 
-```bash
-# unit tests
-$ yarn run test
+### Phase 11: Testing & Debug 🧪
+- [ ] Test registration endpoint
+- [ ] Test login endpoint
+- [ ] Test protected routes with JWT
+- [ ] Test CRUD operations for posts
+- [ ] Test CRUD operations for comments
+- [ ] Test file upload
+- [ ] Check all error handling
 
-# e2e tests
-$ yarn run test:e2e
+### Phase 12: Additional Features (Nice to Have) ⭐
+- [ ] Password reset via email
+- [ ] Email verification
+- [ ] Rate limiting (prevent spam)
+- [ ] Content moderation flags
+- [ ] Report system
+- [ ] Block/mute users
+- [ ] Trending posts algorithm
+- [ ] Search functionality
+- [ ] Notifications system
 
-# test coverage
-$ yarn run test:cov
-```
+### Phase 13: Deployment Prep 🚀
+- [ ] Set up environment variables for production
+- [ ] Configure database for production
+- [ ] Set up logging service
+- [ ] Add health check endpoint
+- [ ] Configure HTTPS
+- [ ] Set up monitoring/analytics
+- [ ] Write API documentation
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## 📋 Priority Order
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+**Must Have (Week 1):**
+1. ✅ Registration
+2. ✅ Cookie verification
+3. Login
+4. JWT Auth Guard
+5. Create posts
+6. Get feed
 
-```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
-```
+**Should Have (Week 2):**
+7. Comments
+8. Likes/Votes
+9. User profiles
+10. File upload
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**Nice to Have (Week 3+):**
+11. Search
+12. Notifications
+13. Moderation tools
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## 🎯 Current Status
+- ✅ Registration complete
+- ✅ Cookie verification complete
+- 🔄 Rebuilding from scratch
+- 📁 Frontend mostly complete
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## 📝 Notes
+- Remember to test each endpoint with Postman/Insomnia as you build
+- Keep database schema flexible for future features
+- Focus on getting MVP working before adding advanced features
+- Document any environment variables needed
