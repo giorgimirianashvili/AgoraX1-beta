@@ -3,6 +3,9 @@ import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 
+
+// Overcomplicated (use this later)
+
 export class NeoEncrypt0r {
   // ----- PASSWORD HASHING -----
   async hashPassword(password: string, saltRounds = 12): Promise<string> {

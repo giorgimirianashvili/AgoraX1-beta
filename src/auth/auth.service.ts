@@ -1,26 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
+import { Encrypt0r } from 'services/universalEncryptor/universalEncryptor.service';
+import { PrismaService } from 'prisma/prisma.service';
+import { API0, API0ENUM } from 'global-dto/gdto.dto';
 
 @Injectable()
 export class AuthService {
-  create(createAuthDto: CreateAuthDto) {
-    return 'This action adds a new auth';
+  constructor(
+    private prismaservice: PrismaService,
+    private universalencryptor: Encrypt0r,
+  ){}
+
+
+  async login(createAuthDto: CreateAuthDto): Promise<API0> {
+    const searchforusers = await this.prismaservice.user.findFirst({where: {email: createAuthDto.email}});
+    if(!searchforusers){
+      return {message: API0ENUM.err, error: searchforusers, data: 'The user does not exist!'};
+    }
+    const res0 = await this.universalencryptor.compareForSalt(createAuthDto.password, searchforusers.password);
+    if(!res0){
+      return {message: API0ENUM.err, error: 'pswd err', data: 'The password is incorrect'}
+    }
+    return {message: API0ENUM.all_ok, error: '', data: 'authentication successful'};
   }
 
-  findAll() {
-    return `This action returns all auth`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
-  }
-
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
-  }
 }

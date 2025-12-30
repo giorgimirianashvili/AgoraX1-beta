@@ -50,7 +50,9 @@ export class RegController {
     return res
       .status(HttpStatus.OK)
       .setHeader('identifier', res1)
-      .json({ message: `All ok!, ${res0.data})` });
+      .setHeader('Access-Control-Allow-Headers', 'identifier')
+      .setHeader('Access-Control-Expose-Headers', 'identifier')
+      .json({ message: `All ok!, ${res0.data})`, success: true });
   }
 }
 

@@ -6,19 +6,23 @@ import {
   Patch,
   Param,
   Delete,
+  Req,
 } from '@nestjs/common';
 import { RepostService } from './repost.service';
 import { CreateRepostDto } from './dto/create-repost.dto';
 import { UpdateRepostDto } from './dto/update-repost.dto';
+// import type { Request } from 'express';
 
 @Controller('repost')
 export class RepostController {
   constructor(private readonly repostService: RepostService) {}
 
-  @Post()
-  create(@Body() createRepostDto: CreateRepostDto) {
-    return this.repostService.create(createRepostDto);
-  }
+  // @Post()
+  // async create(@Req() request: Request) {
+  //   const extracted_headers = await request.headers;
+  //   console.log(extracted_headers.token);
+  //   // return this.repostService.create();
+  // }
 
   @Get()
   findAll() {
