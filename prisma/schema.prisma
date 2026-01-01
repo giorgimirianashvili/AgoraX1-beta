@@ -31,11 +31,36 @@ model post {
   id    String    @id @default(uuid()) @db.Uuid() // For UUID
   title String
   content String
-  likes Json[]
-  dislikes Json[]
+  likes Int
+  dislikes Int
   comments Json[]
   author String
   hasMultipleAuthors Boolean @default(false)
   authors String[]
-  isAnonymous Boolean @default(false)
+}
+
+model news {
+  id    String    @id @default(uuid()) @db.Uuid() // For UUID
+  name String
+  description String
+  owner String
+  posts String[]
+  mods String[]
+  followers String[]
+  likes Int
+  dislikes Int
+  trust Float
+}
+
+model party {
+  id    String    @id @default(uuid()) @db.Uuid() // For UUID
+  name String
+  owner String
+  description String
+  mods String[]
+  posts String[]
+  followers String[]
+  likes Int
+  dislikes Int
+  trust Float
 }
