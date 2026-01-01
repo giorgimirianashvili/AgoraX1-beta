@@ -22,6 +22,9 @@ export class AuthController {
   @Post()
   async create(@Body() createAuthDto: CreateAuthDto, @Res() res: Response) {
     return res.json({data: (await this.authService.login(createAuthDto)).data, success: true})
-    // return this.authService.login(createAuthDto);
   }
+  // @Post('authenticate')
+  // async authenticate(@Body() ){
+
+  // }
 }
