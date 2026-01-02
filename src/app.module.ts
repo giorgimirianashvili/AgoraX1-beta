@@ -10,6 +10,7 @@ import { LikeModule } from './like/like.module';
 import { DislikeModule } from './dislike/dislike.module';
 import { CommentModule } from './comment/comment.module';
 import { RepostModule } from './repost/repost.module';
+import { JwtverifierModule } from './jwtverifier/jwtverifier.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RepostModule } from './repost/repost.module';
     DislikeModule,
     CommentModule,
     RepostModule,
+    JwtverifierModule,
   ],
   controllers: [AppController],
   providers: [AppService],

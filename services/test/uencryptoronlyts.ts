@@ -40,10 +40,17 @@ export class SecureEncryptor {
     return crypto.randomBytes(length); // 96-bit recommended for GCM
   }
 
-  encryptAesGcm(data: string, key: Buffer, iv: Buffer): { ciphertext: string; authTag: string } {
+  encryptAesGcm(
+    data: string,
+    key: Buffer,
+    iv: Buffer,
+  ): { ciphertext: string; authTag: string } {
     try {
       const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-      const encrypted = Buffer.concat([cipher.update(data, 'utf-8'), cipher.final()]);
+      const encrypted = Buffer.concat([
+        cipher.update(data, 'utf-8'),
+        cipher.final(),
+      ]);
       const authTag = cipher.getAuthTag();
       return {
         ciphertext: encrypted.toString('base64'),
@@ -54,7 +61,12 @@ export class SecureEncryptor {
     }
   }
 
-  decryptAesGcm(ciphertext: string, authTag: string, key: Buffer, iv: Buffer): string {
+  decryptAesGcm(
+    ciphertext: string,
+    authTag: string,
+    key: Buffer,
+    iv: Buffer,
+  ): string {
     try {
       const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
       decipher.setAuthTag(Buffer.from(authTag, 'base64'));
@@ -101,7 +113,10 @@ export class SecureEncryptor {
   }
 
   // ----- HYBRID RSA + AES ENCRYPTION -----
-  encryptHybrid(data: string, publicKeyPath: string): { encryptedKey: string; ciphertext: string; iv: string } {
+  encryptHybrid(
+    data: string,
+    publicKeyPath: string,
+  ): { encryptedKey: string; ciphertext: string; iv: string } {
     try {
       // Generate random AES key + IV
       const aesKey = this.generateAesKey();
@@ -130,7 +145,12 @@ export class SecureEncryptor {
     }
   }
 
-  decryptHybrid(encryptedKey: string, ciphertext: string, iv: string, privateKeyPath: string): string {
+  decryptHybrid(
+    encryptedKey: string,
+    ciphertext: string,
+    iv: string,
+    privateKeyPath: string,
+  ): string {
     try {
       const privateKey = this.loadPrivateKey(privateKeyPath);
 
@@ -144,7 +164,12 @@ export class SecureEncryptor {
       );
 
       // Decrypt data
-      return this.decryptAesGcm(ciphertext, '', aesKey, Buffer.from(iv, 'base64'));
+      return this.decryptAesGcm(
+        ciphertext,
+        '',
+        aesKey,
+        Buffer.from(iv, 'base64'),
+      );
     } catch {
       throw new InternalServerErrorException('Hybrid decryption failed');
     }

@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 import { CreateRepostDto } from './dto/create-repost.dto';
 import { UpdateRepostDto } from './dto/update-repost.dto';
@@ -33,9 +37,13 @@ export class RepostService {
     }
 
     // Try to find user by id first, then by identifier
-    let user = await this.prisma.user.findUnique({ where: { id: userId } as any });
+    let user = await this.prisma.user.findUnique({
+      where: { id: userId } as any,
+    });
     if (!user) {
-      user = await this.prisma.user.findUnique({ where: { identifier: userId } as any });
+      user = await this.prisma.user.findUnique({
+        where: { identifier: userId } as any,
+      });
     }
     if (!user) {
       throw new NotFoundException('User not found');

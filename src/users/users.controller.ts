@@ -6,7 +6,7 @@ import { API0ENUM } from 'global-dto/gdto.dto';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
   @Get()
-  async getAllUsers(){
+  async getAllUsers() {
     return await this.usersService.unauthorizedFetcherOfAllUsers();
   }
 }

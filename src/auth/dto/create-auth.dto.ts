@@ -1,12 +1,12 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateAuthDto {
-    @IsNotEmpty()
-    @IsString()
-    email: string 
-    @IsNotEmpty()
-    @IsString()
-    password: string;
-    @IsString()
-    token: string;
+  @IsNotEmpty()
+  @IsString()
+  email: string;
+  @IsNotEmpty()
+  @IsString()
+  password: string;
+  @IsString()
+  token: string;
 }

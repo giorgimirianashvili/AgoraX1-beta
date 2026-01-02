@@ -55,7 +55,3 @@ export class RegController {
       .json({ message: `All ok!, ${res0.data})`, success: true });
   }
 }
-
-
-
-// bye!

@@ -14,12 +14,12 @@ export class DelService {
 
   findOne(id: number) {
     return `This action returns a #${id} del`;
-  } 
+  }
 
   update(id: number, updateDelDto: UpdateDelDto) {
     return `This action updates a #${id} del`;
   }
-  
+
   remove(id: number) {
     return `This action removes a #${id} del`;
   }
