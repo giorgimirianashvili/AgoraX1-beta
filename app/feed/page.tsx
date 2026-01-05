@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Link from "next/link";
 import Footer from "../components/Footer";
-import { Search } from "lucide-react";
+import { Search, X, Filter, SlidersHorizontal } from "lucide-react";
 
 // Mock product data - replace with actual API call
 const generateMockProducts = (count: number) => {
@@ -49,6 +49,8 @@ export default function FeedPage() {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
   const [imageMap, setImageMap] = useState<{ [id: string]: string }>({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     async function fetchfuckassproducts() {
@@ -94,51 +96,155 @@ export default function FeedPage() {
     fetchImages();
   }, [products]);
 
+  // Filter products based on search query
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim()) return products;
+    const query = searchQuery.toLowerCase();
+    return products.filter(
+      (product) =>
+        product.name.toLowerCase().includes(query) ||
+        product.description.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query)
+    );
+  }, [products, searchQuery]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Search is already handled by filteredProducts
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
       <Navbar />
 
       <div className="flex">
         <main className="flex-1">
-          <div className="py-9 px-6">
-            {/* <div className="max-w-4xl mx-auto text-center">
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                For You
-                <span className="text-blue-600 block">პროდუქტები</span>
-              </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                აღმოაჩინე მეტი პროდუქტი.
-              </p>
-            </div> */}
-            <form
-              className="flex justify-center mb-8 gap-2 p-2 max-w-4xl mx-auto"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.target as HTMLFormElement;
-                const input = form.elements.namedItem(
-                  "search",
-                ) as HTMLInputElement;
-                console.log("Search:", input.value);
-              }}
-            >
-              <input
-                type="text"
-                name="search"
-                placeholder="ძიება..."
-                className="w-full max-w-md px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-0 focus:border-gray-300 text-lg backdrop-blur-md bg-white/50 text-black shadow-lg"
-              />
-              <button
-                type="submit"
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-r-lg text-lg font-semibold transition-colors shadow"
+          {/* Hero Section with Search */}
+          <div className="bg-gradient-to-r from-red-500 to-red-600 py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-8">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3">
+                  For You
+                </h1>
+                <p className="text-lg text-red-50">
+                  აღმოაჩინე მეტი პროდუქტი
+                </p>
+              </div>
+
+              {/* Enhanced Search Bar */}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative max-w-3xl mx-auto"
               >
-                <Search/>
-              </button>
-            </form>
+                <div className="relative flex items-center bg-white rounded-2xl shadow-2xl overflow-hidden border-2 border-transparent focus-within:border-red-400 transition-all duration-300">
+                  {/* Search Icon */}
+                  <div className="absolute left-4 text-gray-400 pointer-events-none">
+                    <Search className="w-5 h-5" />
+                  </div>
+
+                  {/* Input Field */}
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="ძიება პროდუქტების, კატეგორიების ან აღწერის მიხედვით..."
+                    className="w-full pl-12 pr-12 py-4 text-base md:text-lg text-gray-900 placeholder-gray-400 focus:outline-none bg-transparent"
+                  />
+
+                  {/* Clear Button */}
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      className="absolute right-20 p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  )}
+
+                  {/* Search Button */}
+                  <button
+                    type="submit"
+                    className="absolute right-0 h-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 md:px-8 py-4 font-semibold transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
+                  >
+                    <Search className="w-5 h-5" />
+                    <span className="hidden sm:inline">ძიება</span>
+                  </button>
+                </div>
+
+                {/* Search Results Count */}
+                {searchQuery && (
+                  <div className="mt-4 text-center">
+                    <p className="text-white/90 text-sm">
+                      {filteredProducts.length === 0
+                        ? "პროდუქტი არ მოიძებნა"
+                        : `ნაპოვნია ${filteredProducts.length} პროდუქტი`}
+                    </p>
+                  </div>
+                )}
+              </form>
+
+              {/* Filter Toggle */}
+              <div className="flex justify-center mt-6">
+                <button
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-all duration-200 backdrop-blur-sm"
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  <span className="text-sm font-medium">ფილტრები</span>
+                </button>
+              </div>
+            </div>
           </div>
+
+          {/* Filters Panel */}
+          {showFilters && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+              <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Filter className="w-5 h-5 text-red-600" />
+                    ფილტრები
+                  </h3>
+                  <button
+                    onClick={() => setShowFilters(false)}
+                    className="text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <p className="text-sm text-gray-500">
+                  ფილტრების ფუნქციონალი მალე დაემატება
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Products as List */}
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-            {products.map((product) => (
+            {filteredProducts.length === 0 && !loading && (
+              <div className="text-center py-16">
+                <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-lg text-gray-600 mb-2">
+                  {searchQuery ? "პროდუქტი არ მოიძებნა" : "პროდუქტები არ არის"}
+                </p>
+                {searchQuery && (
+                  <button
+                    onClick={clearSearch}
+                    className="text-red-600 hover:text-red-700 font-medium"
+                  >
+                    გასუფთავება
+                  </button>
+                )}
+              </div>
+            )}
+
+            {filteredProducts.map((product) => (
               <div
                 key={product.id}
                 className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col md:flex-row overflow-hidden"
@@ -235,6 +341,7 @@ export default function FeedPage() {
 
         <Sidebar />
       </div>
+      <Footer />
     </div>
   );
 }

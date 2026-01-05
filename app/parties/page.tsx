@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
+import Footer from "../components/Footer";
 import Link from "next/link";
+import { Search, TrendingUp, Users, Filter, BarChart3, ArrowRight, Sparkles } from "lucide-react";
 
 type Party = {
 	id: string;
@@ -81,6 +82,9 @@ export default function PartiesPage() {
 	const [query, setQuery] = useState("");
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [selectedIdeology, setSelectedIdeology] = useState<string | null>(null);
+	const [visibleItems, setVisibleItems] = useState<Set<string>>(new Set());
+	const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
 
 	useEffect(() => {
 		let mounted = true;
@@ -89,6 +93,10 @@ export default function PartiesPage() {
 			.then((data) => {
 				if (!mounted) return;
 				setParties(data);
+				// Auto-select first party
+				if (data.length > 0 && !selectedId) {
+					setSelectedId(data[0].id);
+				}
 			})
 			.finally(() => {
 				if (mounted) setLoading(false);
@@ -98,125 +106,399 @@ export default function PartiesPage() {
 		};
 	}, []);
 
+	// Intersection Observer for animations
+	useEffect(() => {
+		const observers: IntersectionObserver[] = [];
+
+		itemRefs.current.forEach((ref, id) => {
+			if (!ref) return;
+
+			const observer = new IntersectionObserver(
+				([entry]) => {
+					if (entry.isIntersecting) {
+						setVisibleItems((prev) => new Set([...prev, id]));
+					}
+				},
+				{ threshold: 0.1 }
+			);
+
+			observer.observe(ref);
+			observers.push(observer);
+		});
+
+		return () => {
+			observers.forEach((observer) => observer.disconnect());
+		};
+	}, [parties]);
+
 	const filtered = useMemo(() => {
+		let result = parties;
+
+		// Filter by ideology
+		if (selectedIdeology) {
+			result = result.filter((p) => p.ideology === selectedIdeology);
+		}
+
+		// Filter by search query
 		const q = query.trim().toLowerCase();
-		if (!q) return parties;
-		return parties.filter(
-			(p) => p.name.toLowerCase().includes(q) || p.short.toLowerCase().includes(q) || p.ideology.toLowerCase().includes(q)
-		);
-	}, [parties, query]);
+		if (q) {
+			result = result.filter(
+				(p) =>
+					p.name.toLowerCase().includes(q) ||
+					p.short.toLowerCase().includes(q) ||
+					p.ideology.toLowerCase().includes(q) ||
+					p.description.toLowerCase().includes(q)
+			);
+		}
+
+		// Sort by popularity
+		return result.sort((a, b) => b.popularity - a.popularity);
+	}, [parties, query, selectedIdeology]);
 
 	const selected = parties.find((p) => p.id === selectedId) ?? null;
 
+	const ideologies = useMemo(() => {
+		return Array.from(new Set(parties.map((p) => p.ideology)));
+	}, [parties]);
+
+	const stats = useMemo(() => {
+		if (!parties.length) return null;
+		const totalMembers = parties.reduce((sum, p) => sum + p.members, 0);
+		const avgPopularity =
+			parties.reduce((sum, p) => sum + p.popularity, 0) / parties.length;
+		return { totalMembers, avgPopularity: Math.round(avgPopularity) };
+	}, [parties]);
+
 	return (
-		<div className="min-h-screen bg-gray-50">
+		<div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
 			<Navbar />
 
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-6">
-				{/* Main content */}
-				<main className="flex-1 lg:mr-80">
-					<div className="bg-white shadow sm:rounded-lg border border-gray-200 p-4">
-						<div className="flex items-center justify-between mb-4">
-							<div>
-								<h1 className="text-2xl font-semibold text-gray-800">პარტიები</h1>
-								<p className="text-sm text-gray-500">სადაინტერესო პარტიების ძიება და ნახვა.</p>
-							</div>
-							<div className="w-80">
-								<input
-									value={query}
-									onChange={(e) => setQuery(e.target.value)}
-									placeholder="იპოვე პარტია ან იდეოლოგია..."
-									className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-400"
-								/>
+			{/* Hero Section */}
+			<div className="bg-gradient-to-r from-red-500 to-red-600 py-12 sm:py-16">
+				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+					<div className="text-center">
+						<h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4">
+							პოლიტიკური პარტიები
+						</h1>
+						<p className="text-xl text-red-50 max-w-2xl mx-auto">
+							გაიგეთ მეტი ყველა პოლიტიკური პარტიის შესახებ, მათი იდეოლოგიის, მხარდაჭერისა და წევრების შესახებ
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+				{/* Stats Bar */}
+				{stats && (
+					<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+						<div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+							<div className="flex items-center gap-3">
+								<div className="bg-red-100 p-3 rounded-lg">
+									<Users className="w-6 h-6 text-red-600" />
+								</div>
+								<div>
+									<p className="text-sm text-gray-600">სულ პარტია</p>
+									<p className="text-2xl font-bold text-gray-900">{parties.length}</p>
+								</div>
 							</div>
 						</div>
-
-						<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-							{/* List */}
-							<section className="lg:col-span-2">
-								<div className="space-y-3">
-									{loading && (
-										<div className="text-sm text-gray-500">იტვირთება...</div>
-									)}
-
-									{!loading && filtered.length === 0 && (
-										<div className="text-sm text-gray-500">არცერთი პარტია არ მოიძებნა.</div>
-									)}
-
-									{filtered.map((p) => (
-										<article
-											key={p.id}
-											onClick={() => setSelectedId(p.id)}
-											className={`cursor-pointer p-4 rounded-lg border transition-colors hover:shadow-md flex items-start gap-4 ${selectedId === p.id ? "ring-2 ring-red-300" : ""}`}
-										>
-											<div className="flex-shrink-0">
-												<div className="w-12 h-12 rounded-md flex items-center justify-center text-white font-semibold" style={{ background: p.color ?? "#6b7280" }}>
-													{p.short}
-												</div>
-											</div>
-
-											<div className="flex-1">
-												<div className="flex items-center justify-between">
-													<h3 className="text-lg font-medium text-gray-800">{p.name}</h3>
-													<div className="text-sm text-gray-500">მხარდაჭერა: {p.popularity}%</div>
-												</div>
-												<p className="text-sm text-gray-600 mt-1">{p.description}</p>
-												<div className="mt-2 flex items-center gap-3">
-													<span className="text-xs px-2 py-1 bg-gray-100 rounded">იდეოლოგია: {p.ideology}</span>
-													<span className="text-xs px-2 py-1 bg-gray-100 rounded">წევრები: {p.members}</span>
-													<Link href={`#${p.id}`} className="ml-auto text-sm text-red-600 hover:underline">
-														დათვალიერება
-													</Link>
-												</div>
-											</div>
-										</article>
-									))}
+						<div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+							<div className="flex items-center gap-3">
+								<div className="bg-blue-100 p-3 rounded-lg">
+									<TrendingUp className="w-6 h-6 text-blue-600" />
 								</div>
-							</section>
-
-							{/* Details */}
-							<aside className="space-y-4">
-								<div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-									{selected ? (
-										<>
-											<div className="flex items-center gap-3">
-												<div className="w-12 h-12 rounded-md flex items-center justify-center text-white font-semibold" style={{ background: selected.color ?? "#6b7280" }}>
-													{selected.short}
-												</div>
-												<div>
-													<h4 className="text-lg font-semibold text-gray-800">{selected.name}</h4>
-													<div className="text-sm text-gray-500">იდეოლოგია: {selected.ideology}</div>
-												</div>
-											</div>
-
-											<p className="mt-3 text-sm text-gray-700">{selected.description}</p>
-
-											<div className="mt-4 text-sm text-gray-600 space-y-1">
-												<div>წევრები: {selected.members}</div>
-												<div>პოპულარობა: {selected.popularity}%</div>
-											</div>
-
-											<div className="mt-4 flex gap-2">
-												<Link href={`/#`} className="inline-block px-3 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700">მეტი დეტალურად</Link>
-												<button onClick={() => alert('გაგზავნით API-ს (იმიტაცია)')} className="px-3 py-2 bg-gray-100 text-gray-800 rounded-md text-sm hover:bg-gray-200">დახვეწა</button>
-											</div>
-										</>
-									) : (
-										<div className="text-sm text-gray-500">გთხოვთ აირჩიოთ პარტია სიიდან დეტალებისთვის.</div>
-									)}
+								<div>
+									<p className="text-sm text-gray-600">საშუალო მხარდაჭერა</p>
+									<p className="text-2xl font-bold text-gray-900">{stats.avgPopularity}%</p>
 								</div>
-
-								<div className="bg-white p-3 rounded-lg border border-gray-200">
-									<h5 className="text-sm font-medium text-gray-800">კლასიფიკაცია</h5>
-									<p className="text-xs text-gray-500 mt-2">ფილტრები და სწრაფი სტატისტიკა ადვილად გაინერგება აქედან.</p>
+							</div>
+						</div>
+						<div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+							<div className="flex items-center gap-3">
+								<div className="bg-green-100 p-3 rounded-lg">
+									<BarChart3 className="w-6 h-6 text-green-600" />
 								</div>
-							</aside>
+								<div>
+									<p className="text-sm text-gray-600">სულ წევრები</p>
+									<p className="text-2xl font-bold text-gray-900">
+										{stats.totalMembers.toLocaleString()}
+									</p>
+								</div>
+							</div>
 						</div>
 					</div>
-				</main>
+				)}
 
+				{/* Filters and Search */}
+				<div className="bg-white rounded-xl shadow-md p-6 mb-8 border border-gray-200">
+					<div className="flex flex-col lg:flex-row gap-4">
+						{/* Search */}
+						<div className="flex-1 relative">
+							<Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+							<input
+								value={query}
+								onChange={(e) => setQuery(e.target.value)}
+								placeholder="იპოვე პარტია, იდეოლოგია ან აღწერა..."
+								className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-base"
+							/>
+						</div>
+
+						{/* Ideology Filter */}
+						<div className="flex items-center gap-2 flex-wrap">
+							<Filter className="w-5 h-5 text-gray-400" />
+							<button
+								onClick={() => setSelectedIdeology(null)}
+								className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+									!selectedIdeology
+										? "bg-red-600 text-white"
+										: "bg-gray-100 text-gray-700 hover:bg-gray-200"
+								}`}
+							>
+								ყველა
+							</button>
+							{ideologies.map((ideology) => (
+								<button
+									key={ideology}
+									onClick={() =>
+										setSelectedIdeology(
+											selectedIdeology === ideology ? null : ideology
+										)
+									}
+									className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+										selectedIdeology === ideology
+											? "bg-red-600 text-white"
+											: "bg-gray-100 text-gray-700 hover:bg-gray-200"
+									}`}
+								>
+									{ideology}
+								</button>
+							))}
+						</div>
+					</div>
+				</div>
+
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+					{/* Party Cards */}
+					<div className="lg:col-span-2">
+						{loading && (
+							<div className="text-center py-12">
+								<div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+								<p className="mt-4 text-gray-600">იტვირთება...</p>
+							</div>
+						)}
+
+						{!loading && filtered.length === 0 && (
+							<div className="bg-white rounded-xl shadow-md p-12 text-center border border-gray-200">
+								<Sparkles className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+								<p className="text-lg text-gray-600">არცერთი პარტია არ მოიძებნა</p>
+								<p className="text-sm text-gray-500 mt-2">
+									სცადეთ სხვა ძიების კრიტერიუმები
+								</p>
+							</div>
+						)}
+
+						{!loading && (
+							<div className="space-y-4">
+								{filtered.map((party, index) => (
+									<article
+										key={party.id}
+										ref={(el) => {
+											if (el) {
+												itemRefs.current.set(party.id, el as HTMLElement);
+											} else {
+												itemRefs.current.delete(party.id);
+											}
+										}}
+										onClick={() => setSelectedId(party.id)}
+										className={`bg-white rounded-xl shadow-md border-2 transition-all duration-300 cursor-pointer hover:shadow-lg transform hover:-translate-y-1 ${
+											selectedId === party.id
+												? "border-red-500 shadow-lg scale-[1.02]"
+												: "border-gray-200 hover:border-red-300"
+										} ${
+											visibleItems.has(party.id)
+												? "opacity-100 translate-y-0 scale-100 animate-popup"
+												: "opacity-0 translate-y-10 scale-95"
+										}`}
+										style={{
+											transitionDelay: visibleItems.has(party.id)
+												? `${Math.min(index, 10) * 0.05}s`
+												: "0s",
+										}}
+									>
+										<div className="p-6">
+											<div className="flex items-start gap-4">
+												{/* Party Icon */}
+												<div
+													className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg"
+													style={{
+														background:
+															party.color ||
+															"linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+													}}
+												>
+													{party.short}
+												</div>
+
+												{/* Content */}
+												<div className="flex-1 min-w-0">
+													<div className="flex items-start justify-between gap-4 mb-2">
+														<div>
+															<h3 className="text-xl font-bold text-gray-900 mb-1">
+																{party.name}
+															</h3>
+															<span className="inline-block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+																{party.ideology}
+															</span>
+														</div>
+														<div className="text-right flex-shrink-0">
+															<div className="text-2xl font-bold text-red-600">
+																{party.popularity}%
+															</div>
+															<div className="text-xs text-gray-500">მხარდაჭერა</div>
+														</div>
+													</div>
+
+													<p className="text-sm text-gray-600 mb-4 line-clamp-2">
+														{party.description}
+													</p>
+
+													{/* Popularity Bar */}
+													<div className="mb-4">
+														<div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+															<div
+																className="h-full rounded-full transition-all duration-500"
+																style={{
+																	width: `${party.popularity}%`,
+																	background: party.color || "#ef4444",
+																}}
+															></div>
+														</div>
+													</div>
+
+													{/* Footer */}
+													<div className="flex items-center justify-between">
+														<div className="flex items-center gap-2 text-sm text-gray-500">
+															<Users className="w-4 h-4" />
+															<span>{party.members.toLocaleString()} წევრი</span>
+														</div>
+														<button className="flex items-center gap-1 text-red-600 hover:text-red-700 text-sm font-medium transition-colors">
+															დათვალიერება
+															<ArrowRight className="w-4 h-4" />
+														</button>
+													</div>
+												</div>
+											</div>
+										</div>
+									</article>
+								))}
+							</div>
+						)}
+					</div>
+
+					{/* Sidebar - Details Panel */}
+					<aside className="lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)]">
+						<div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 sticky top-8">
+							{selected ? (
+								<div className="space-y-6">
+									{/* Header */}
+									<div>
+										<div
+											className="w-20 h-20 rounded-xl flex items-center justify-center text-white font-bold text-2xl shadow-lg mx-auto mb-4"
+											style={{
+												background:
+													selected.color ||
+													"linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+											}}
+										>
+											{selected.short}
+										</div>
+										<h2 className="text-2xl font-bold text-gray-900 text-center mb-2">
+											{selected.name}
+										</h2>
+										<div className="text-center">
+											<span className="inline-block px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+												{selected.ideology}
+											</span>
+										</div>
+									</div>
+
+									{/* Popularity */}
+									<div>
+										<div className="flex items-center justify-between mb-2">
+											<span className="text-sm font-medium text-gray-700">მხარდაჭერა</span>
+											<span className="text-xl font-bold text-red-600">
+												{selected.popularity}%
+											</span>
+										</div>
+										<div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+											<div
+												className="h-full rounded-full transition-all duration-500"
+												style={{
+													width: `${selected.popularity}%`,
+													background: selected.color || "#ef4444",
+												}}
+											></div>
+										</div>
+									</div>
+
+									{/* Description */}
+									<div>
+										<h3 className="text-sm font-semibold text-gray-900 mb-2">აღწერა</h3>
+										<p className="text-sm text-gray-600 leading-relaxed">
+											{selected.description}
+										</p>
+									</div>
+
+									{/* Stats */}
+									<div className="bg-gray-50 rounded-lg p-4 space-y-3">
+										<div className="flex items-center justify-between">
+											<span className="text-sm text-gray-600 flex items-center gap-2">
+												<Users className="w-4 h-4" />
+												წევრები
+											</span>
+											<span className="text-sm font-semibold text-gray-900">
+												{selected.members.toLocaleString()}
+											</span>
+										</div>
+										<div className="flex items-center justify-between">
+											<span className="text-sm text-gray-600 flex items-center gap-2">
+												<TrendingUp className="w-4 h-4" />
+												პოპულარობა
+											</span>
+											<span className="text-sm font-semibold text-gray-900">
+												{selected.popularity}%
+											</span>
+										</div>
+									</div>
+
+									{/* Actions */}
+									<div className="space-y-2">
+										<Link
+											href={`/parties/${selected.id}`}
+											className="block w-full px-4 py-3 bg-red-600 text-white rounded-lg text-center font-medium hover:bg-red-700 transition-colors"
+										>
+											დეტალურად ნახვა
+										</Link>
+										<button
+											onClick={() => alert("ფუნქციონალი მალე დაემატება")}
+											className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg text-center font-medium hover:bg-gray-200 transition-colors"
+										>
+											გაზიარება
+										</button>
+									</div>
+								</div>
+							) : (
+								<div className="text-center py-12">
+									<Sparkles className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+									<p className="text-gray-500">აირჩიეთ პარტია დეტალებისთვის</p>
+								</div>
+							)}
+						</div>
+					</aside>
+				</div>
 			</div>
+
+			<Footer />
 		</div>
 	);
 }
-

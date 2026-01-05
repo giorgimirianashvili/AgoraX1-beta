@@ -1,4 +1,35 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+
 export default function StatsSection() {
+  const [visibleItems, setVisibleItems] = useState<Set<number>>(new Set());
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    
+    itemRefs.current.forEach((ref, index) => {
+      if (!ref) return;
+      
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setVisibleItems((prev) => new Set([...prev, index]));
+          }
+        },
+        { threshold: 0.2 }
+      );
+
+      observer.observe(ref);
+      observers.push(observer);
+    });
+
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+    };
+  }, []);
+
   const stats = [
     {
       icon: (
@@ -59,7 +90,7 @@ export default function StatsSection() {
   ];
 
   return (
-    <div className="bg-gradient-to-r from-red-500 to-red-600 py-20 px-6">
+    <div ref={sectionRef} className="bg-gradient-to-r from-red-500 to-red-600 py-20 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-white mb-4">
@@ -72,7 +103,18 @@ export default function StatsSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {stats.map((stat, index) => (
-            <div key={index} className="text-center">
+            <div 
+              key={index} 
+              ref={(el) => { itemRefs.current[index] = el; }}
+              className={`text-center transition-all duration-500 ${
+                visibleItems.has(index)
+                  ? 'opacity-100 translate-y-0 scale-100 animate-popup'
+                  : 'opacity-0 translate-y-10 scale-95'
+              }`}
+              style={{
+                transitionDelay: visibleItems.has(index) ? `${index * 0.15}s` : '0s'
+              }}
+            >
               <div className="text-white mb-2">{stat.icon}</div>
               <div className="text-lg font-semibold text-blue-100 mb-2">
                 {stat.label}

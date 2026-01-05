@@ -1,9 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import DOMPurify from "isomorphic-dompurify";
+import { 
+  User, 
+  Mail, 
+  Phone, 
+  Lock, 
+  Image as ImageIcon, 
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+  Upload,
+  Eye,
+  EyeOff
+} from "lucide-react";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -19,6 +33,13 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -46,25 +67,6 @@ export default function RegisterPage() {
 
     console.log("hey")
     try {
-      const formDataToSend = new FormData();
-
-      // Add all form fields
-
-      const formdata = new FormData();
-      // Object.entries(formData).forEach(([key, value]) => {
-      //   if (key === "image") {
-      //     if (selectedImage) {
-      //       formdata.append("image", selectedImage);
-      //     } else {
-      //       formdata.append("image", "https://i.pravatar.cc/150?img=3");
-      //     }
-      //   } else {
-      //     if (typeof value === "string") {
-      //       formdata.append(key, value);
-      //     } else {
-      //     }
-      //   }
-      // });
       const somedata0 = {
         name: formData.name,
         surname: formData.surname,
@@ -76,24 +78,7 @@ export default function RegisterPage() {
         image: "a",
       };
 
-      console.log("formData0", formdata);
-      // if(selectedImage){
-      //   const somedata0 = {
-      //     name: formData.name,
-      //     surname: formData.surname,
-      //     description: formData.description,
-      //     email: formData.email,
-      //     password: formData.password,
-      //     phone: formData.phone,
-      //     image: selectedImage.name
-      //   }
-      //   const response = await fetch("http://localhost:3000/auth", {
-      //     method: "POST",
-      //     body: JSON.stringify(somedata0),
-      //   });
-      //   const data = await response.json();
-      //   console.log("data", data)
-      // }
+      console.log("formData0", somedata0);
 
       console.log("here")
 
@@ -115,8 +100,6 @@ export default function RegisterPage() {
         setIsLoading(false);
         return;
       }
-
-      // console.log("cookie", res2.accesstoken);
 
       console.log("res2", res2.owner);
 
@@ -158,7 +141,6 @@ export default function RegisterPage() {
           setIsError(true);
           setMessage("შიდა სერვერის პრობლემა!");
         }
-        // Only set the cookie if headers is a valid string
         const res_som = await fetch("api/cookies/token-set", {
           method: "POST",
           headers: { "ACCESS-TOKEN": headers as string },
@@ -188,12 +170,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+      <Navbar />
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4 py-12">
+        <div className="w-full max-w-2xl">
           {/* Header Section */}
-          <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <div
+            className={`text-center mb-8 transition-all duration-1000 delay-200 ${
+              mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            }`}
+          >
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-red-600 to-red-700 bg-clip-text text-transparent mb-3">
               შექმენით ახალი ანგარიში
             </h1>
             <p className="text-gray-600">
@@ -208,211 +195,251 @@ export default function RegisterPage() {
           </div>
 
           {/* Main Form Card */}
-          <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-            <form onSubmit={handleSubmit} className="p-6">
+          <div
+            className={`bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-1000 delay-300 ${
+              mounted
+                ? "opacity-100 translate-y-0 scale-100"
+                : "opacity-0 translate-y-8 scale-95"
+            }`}
+          >
+            <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
               {/* Personal Information Section */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-2">
-                    <span className="text-blue-600 font-bold text-sm">1</span>
+              <div className="border-b border-gray-200 pb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg text-white">
+                    <User className="w-5 h-5" />
                   </div>
-                  პირადი ინფორმაცია
+                  <span>პირადი ინფორმაცია</span>
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <label
                       htmlFor="name"
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-semibold text-gray-700"
                     >
                       სახელი *
                     </label>
-                    <input
-                      id="name"
-                      name="name"
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm text-black"
-                      placeholder="მიუთითეთ თქვენი სახელი"
-                    />
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 text-sm text-black hover:border-gray-400"
+                        placeholder="მიუთითეთ თქვენი სახელი"
+                      />
+                    </div>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <label
                       htmlFor="surname"
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-semibold text-gray-700"
                     >
                       გვარი *
                     </label>
-                    <input
-                      id="surname"
-                      name="surname"
-                      type="text"
-                      required
-                      value={formData.surname}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm text-black"
-                      placeholder="მიუთითეთ თქვენი გვარი"
-                    />
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        id="surname"
+                        name="surname"
+                        type="text"
+                        required
+                        value={formData.surname}
+                        onChange={handleInputChange}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 text-sm text-black hover:border-gray-400"
+                        placeholder="მიუთითეთ თქვენი გვარი"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Description Section */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-2">
-                    <span className="text-green-600 font-bold text-sm">2</span>
+              <div className="border-b border-gray-200 pb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-lg text-white">
+                    <FileText className="w-5 h-5" />
                   </div>
-                  თქვენს შესახებ
+                  <span>თქვენს შესახებ</span>
                 </h2>
 
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <label
                     htmlFor="description"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-sm font-semibold text-gray-700"
                   >
                     აღწერა *
                   </label>
                   <textarea
                     id="description"
                     name="description"
-                    rows={3}
+                    rows={4}
                     required
                     value={formData.description}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 resize-none text-sm text-black"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 resize-none text-sm text-black hover:border-gray-400"
                     placeholder="მოკლედ აღწერეთ თქვენს შესახებ..."
                   />
                 </div>
               </div>
 
               {/* Image Upload Section */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mr-2">
-                    <span className="text-purple-600 font-bold text-sm">3</span>
+              <div className="border-b border-gray-200 pb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg text-white">
+                    <ImageIcon className="w-5 h-5" />
                   </div>
-                  პროფილის სურათი
+                  <span>პროფილის სურათი</span>
                 </h2>
 
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <label
                     htmlFor="image"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-sm font-semibold text-gray-700"
                   >
                     ატვირთეთ სურათი
                   </label>
-                  <div className="relative">
-                    <input
-                      id="image"
-                      name="image"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer text-sm"
-                    />
-                    {selectedImage && (
-                      <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded-lg">
-                        <p className="text-xs text-green-700 flex items-center">
-                          <svg
-                            className="w-3 h-3 mr-1"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          არჩეულია: {selectedImage.name}
-                        </p>
-                      </div>
-                    )}
+                  <input
+                    ref={fileInputRef}
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full px-4 py-6 border-2 border-dashed border-gray-300 rounded-xl hover:border-red-400 hover:bg-red-50 transition-all duration-200 cursor-pointer text-center"
+                  >
+                    <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">
+                      {selectedImage ? (
+                        <span className="text-green-600 font-medium flex items-center justify-center gap-2">
+                          <CheckCircle2 className="w-4 h-4" />
+                          {selectedImage.name}
+                        </span>
+                      ) : (
+                        "დააწექით ან გადაიტანეთ სურათი აქ"
+                      )}
+                    </p>
                   </div>
                 </div>
               </div>
 
               {/* Contact Information Section */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center mr-2">
-                    <span className="text-orange-600 font-bold text-sm">4</span>
+              <div className="border-b border-gray-200 pb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg text-white">
+                    <Mail className="w-5 h-5" />
                   </div>
-                  საკონტაქტო ინფორმაცია
+                  <span>საკონტაქტო ინფორმაცია</span>
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <label
                       htmlFor="email"
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-semibold text-gray-700"
                     >
                       ელ-ფოსტა *
                     </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm text-black"
-                      placeholder="example@email.com"
-                    />
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Mail className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 text-sm text-black hover:border-gray-400"
+                        placeholder="example@email.com"
+                      />
+                    </div>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     <label
                       htmlFor="phone"
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-semibold text-gray-700"
                     >
                       ტელეფონი *
                     </label>
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm text-black"
-                      placeholder="+995 5XX XXX XXX"
-                    />
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Phone className="h-5 w-5 text-gray-400" />
+                      </div>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        required
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 text-sm text-black hover:border-gray-400"
+                        placeholder="+995 5XX XXX XXX"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Security Section */}
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-2">
-                    <span className="text-red-600 font-bold text-sm">5</span>
+              <div className="pb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-red-500 to-red-600 rounded-lg text-white">
+                    <Lock className="w-5 h-5" />
                   </div>
-                  უსაფრთხოება
+                  <span>უსაფრთხოება</span>
                 </h2>
 
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <label
                     htmlFor="password"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-sm font-semibold text-gray-700"
                   >
                     პაროლი *
                   </label>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm text-black"
-                    placeholder="მინიმუმ 6 სიმბოლო"
-                  />
-                  <p className="text-xs text-gray-500">
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Lock className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={formData.password}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200 placeholder-gray-400 text-sm text-black hover:border-gray-400"
+                      placeholder="მინიმუმ 6 სიმბოლო"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      ) : (
+                        <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
                     პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს
                   </p>
                 </div>
@@ -421,40 +448,18 @@ export default function RegisterPage() {
               {/* Message Display */}
               {message && (
                 <div
-                  className={`mb-4 p-3 rounded-lg border ${
+                  className={`p-4 rounded-xl border flex items-start gap-3 animate-popup ${
                     isError
                       ? "bg-red-50 border-red-200 text-red-700"
                       : "bg-green-50 border-green-200 text-green-700"
                   }`}
                 >
-                  <div className="flex items-center">
-                    {isError ? (
-                      <svg
-                        className="w-4 h-4 mr-2"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        className="w-4 h-4 mr-2"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    )}
-                    <span className="text-sm">{message}</span>
-                  </div>
+                  {isError ? (
+                    <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  )}
+                  <span className="text-sm font-medium">{message}</span>
                 </div>
               )}
 
@@ -462,21 +467,25 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold py-3 px-4 rounded-lg hover:from-red-700 hover:to-red-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.01]"
+                className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-semibold py-4 px-6 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] active:scale-100 shadow-lg hover:shadow-xl"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
                     იქმნება ახალი ანგარიში...
                   </div>
                 ) : (
-                  "შექმენით ანგარიში"
+                  <div className="flex items-center justify-center gap-2">
+                    <CheckCircle2 className="w-5 h-5" />
+                    შექმენით ანგარიში
+                  </div>
                 )}
               </button>
             </form>
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

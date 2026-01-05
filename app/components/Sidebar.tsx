@@ -1,14 +1,28 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowRightSquare } from "lucide-react";
+import { 
+  ArrowRightSquare, 
+  Filter, 
+  Bookmark, 
+  Settings, 
+  ChevronLeft, 
+  ChevronUp,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Sparkles,
+  X
+} from "lucide-react";
 import Link from "next/link";
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
@@ -27,130 +41,173 @@ export default function Sidebar() {
 
   return (
     <div
-      className={`bg-white shadow-lg border-l border-gray-200 transition-all duration-300 z-30
-        ${isMobile
-          ? `fixed bottom-0 left-0 w-full ${isCollapsed ? "h-16" : "h-[80%]"} rounded-t-xl`
+      className={`bg-white shadow-xl border-l border-gray-200 transition-all duration-300 z-30 ${
+        isMobile
+          ? `fixed bottom-0 left-0 w-full ${isCollapsed ? "h-16" : "h-[85vh]"} rounded-t-2xl backdrop-blur-sm bg-white/95`
           : `relative h-screen ${isCollapsed ? "w-16" : "w-80"}`
-        }
-      `}
+      } ${
+        mounted 
+          ? 'opacity-100 translate-y-0' 
+          : 'opacity-0 translate-y-4'
+      }`}
     >
-      <div className="p-4 h-full overflow-y-auto">
+      <div className="p-4 h-full overflow-y-auto flex flex-col">
+        {/* Toggle Button */}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className={`w-full flex justify-center items-center p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors ${!isMobile ? "mb-4" : ""}`}
+          className={`w-full flex justify-center items-center p-3 rounded-xl bg-gradient-to-r from-red-50 to-red-100 hover:from-red-100 hover:to-red-200 transition-all duration-200 group ${
+            !isMobile ? "mb-4" : ""
+          } ${!isCollapsed && isMobile ? "mb-4" : ""}`}
         >
-          <svg
-            className="w-5 h-5 text-gray-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d={isMobile ? "M5 15l7-7 7 7" : "M13 5l7 7-7 7M5 5l7 7-7 7"}
+          {isMobile ? (
+            <ChevronUp
+              className={`w-5 h-5 text-red-600 transition-transform duration-300 ${
+                isCollapsed ? "" : "rotate-180"
+              }`}
             />
-          </svg>
+          ) : (
+            <ChevronLeft
+              className={`w-5 h-5 text-red-600 transition-transform duration-300 ${
+                isCollapsed ? "" : "rotate-180"
+              }`}
+            />
+          )}
+          {!isCollapsed && (
+            <span className="ml-2 text-sm font-medium text-red-700">
+              {isMobile ? "დახურვა" : "დამალვა"}
+            </span>
+          )}
         </button>
 
         {!isCollapsed && (
-          <>
+          <div className="space-y-6 animate-fade-in-up">
             {/* Quick Stats */}
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                ფილტრები
-              </h3>
+            <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-100">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 bg-red-100 rounded-lg">
+                  <Filter className="w-4 h-4 text-red-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-800">ფილტრები</h3>
+              </div>
               <div className="space-y-3">
-                <div className="bg-blue-50 p-3 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors">
+                <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg cursor-pointer hover:from-blue-100 hover:to-blue-200 transition-all duration-200 border border-blue-200 hover:shadow-md transform hover:scale-[1.02]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">ქართული ოცნება</span>
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm font-medium text-gray-700">ქართული ოცნება</span>
+                    </div>
+                    <span className="text-xs font-semibold text-blue-700 bg-blue-200 px-2 py-1 rounded-full">78%</span>
                   </div>
                 </div>
-                <div className="bg-red-50 p-3 rounded-lg cursor-pointer hover:bg-red-100 transition-colors">
+                <div className="bg-gradient-to-r from-red-50 to-red-100 p-4 rounded-lg cursor-pointer hover:from-red-100 hover:to-red-200 transition-all duration-200 border border-red-200 hover:shadow-md transform hover:scale-[1.02]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">ნაციონალური მოძრაობა</span>
+                    <div className="flex items-center gap-2">
+                      <TrendingDown className="w-4 h-4 text-red-600" />
+                      <span className="text-sm font-medium text-gray-700">ნაციონალური მოძრაობა</span>
+                    </div>
+                    <span className="text-xs font-semibold text-red-700 bg-red-200 px-2 py-1 rounded-full">62%</span>
                   </div>
                 </div>
-                <div className="bg-purple-50 p-3 rounded-lg cursor-pointer hover:bg-purple-100 transition-colors">
+                <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-lg cursor-pointer hover:from-purple-100 hover:to-purple-200 transition-all duration-200 border border-purple-200 hover:shadow-md transform hover:scale-[1.02]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 ">სხვა აღჭურვილობები</span>
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-purple-600" />
+                      <span className="text-sm font-medium text-gray-700">სხვა აღჭურვილობები</span>
+                    </div>
                     <span className="text-lg font-bold text-purple-600">892</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Recent Activity */}
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                პარტიების:
-              </h3>
+            {/* Party Categories */}
+            <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-100">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <TrendingUp className="w-4 h-4 text-blue-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-800">პარტიების:</h3>
+              </div>
               <div className="space-y-2">
-                <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
-                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-red-50 transition-all duration-200 cursor-pointer group">
+                  <div className="w-3 h-3 bg-red-500 rounded-full shadow-lg shadow-red-200 group-hover:scale-125 transition-transform"></div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-800">მემარჯვენე</p>
+                    <p className="text-sm font-medium text-gray-800">მემარჯვენე</p>
                     <p className="text-xs text-gray-500">ყველაზე პოპულარული</p>
                   </div>
+                  <TrendingUp className="w-4 h-4 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-blue-50 transition-all duration-200 cursor-pointer group">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full shadow-lg shadow-blue-200 group-hover:scale-125 transition-transform"></div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-800">მემარცხენე</p>
+                    <p className="text-sm font-medium text-gray-800">მემარცხენე</p>
                     <p className="text-xs text-gray-500">შემდეგი ყველაზე პოპულარული</p>
                   </div>
+                  <TrendingUp className="w-4 h-4 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
-                  <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-yellow-50 transition-all duration-200 cursor-pointer group">
+                  <div className="w-3 h-3 bg-yellow-500 rounded-full shadow-lg shadow-yellow-200 group-hover:scale-125 transition-transform"></div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-800">ნეიტრალური</p>
-                    <p className="text-xs text-gray-500">10 minutes ago</p>
+                    <p className="text-sm font-medium text-gray-800">ნეიტრალური</p>
+                    <p className="text-xs text-gray-500">10 წუთის წინ</p>
                   </div>
+                  <Minus className="w-4 h-4 text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                დეტაულრი ძებნა
-              </h3>
-              <div className="space-y-2">
+            <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-100">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Sparkles className="w-4 h-4 text-purple-600" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-800">დეტალური ძებნა</h3>
+              </div>
+              <div className="space-y-3">
                 <button
                   onClick={handleRedirect}
-                  className="w-full text-left p-3 rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
+                  className="w-full text-left p-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 text-white hover:from-red-700 hover:to-red-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-[1.02] group"
                 >
-                  <div className="flex items-center space-x-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    <span className="text-sm font-medium">დაწყება</span>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-white/20 rounded-lg group-hover:bg-white/30 transition-colors">
+                      <Filter className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-semibold block">დაწყება</span>
+                      <span className="text-xs text-red-100">ძიების ფილტრები</span>
+                    </div>
+                    <ArrowRightSquare className="w-5 h-5 ml-auto group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
                 <button
                   onClick={handleRedirect1}
-                  className="w-full text-left p-3 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                  className="w-full text-left p-4 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 border border-gray-200 hover:shadow-md transform hover:scale-[1.02] group"
                 >
-                  <div className="flex items-center space-x-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <span className="text-sm font-medium">შენახული ფილტრები</span>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-gray-200 rounded-lg group-hover:bg-gray-300 transition-colors">
+                      <Bookmark className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-semibold block">შენახული ფილტრები</span>
+                      <span className="text-xs text-gray-500">ძიების ისტორია</span>
+                    </div>
                   </div>
                 </button>
-                <button className="w-full text-left p-3 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
-                  <div className="flex items-center space-x-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span className="text-sm font-medium">Settings</span>
+                <button className="w-full text-left p-4 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 border border-gray-200 hover:shadow-md transform hover:scale-[1.02] group">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-gray-200 rounded-lg group-hover:bg-gray-300 transition-colors">
+                      <Settings className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-semibold block">პარამეტრები</span>
+                      <span className="text-xs text-gray-500">კონფიგურაცია</span>
+                    </div>
                   </div>
                 </button>
               </div>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>
