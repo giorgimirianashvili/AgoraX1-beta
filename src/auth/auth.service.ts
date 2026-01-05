@@ -20,7 +20,7 @@ export class AuthService {
     if (!searchforusers) {
       return {
         message: API0ENUM.err,
-        error: searchforusers,
+        error: 'no user',
         data: 'The user does not exist!',
       };
     }

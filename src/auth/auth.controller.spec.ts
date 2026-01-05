@@ -27,7 +27,7 @@ describe('CatsController', () => {
           data: 'authentication successful',
         };
         if (token === AuthService) {
-          return { findAll: jest.fn().mockResolvedValue(res0) };
+          return { login: jest.fn().mockResolvedValue(res0) };
         }
         if (typeof token === 'function') {
           const mockMetadata = moduleMocker.getMetadata(token) as MockMetadata<
