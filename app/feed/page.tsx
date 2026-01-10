@@ -182,8 +182,8 @@ export default function FeedPage() {
                   <div className="mt-4 text-center">
                     <p className="text-white/90 text-sm">
                       {filteredProducts.length === 0
-                        ? "პროდუქტი არ მოიძებნა"
-                        : `ნაპოვნია ${filteredProducts.length} პროდუქტი`}
+                        ? "პოსტები არ მოიძებნა"
+                        : `ნაპოვნია ${filteredProducts.length} პოსტი`}
                     </p>
                   </div>
                 )}
@@ -231,7 +231,7 @@ export default function FeedPage() {
               <div className="text-center py-16">
                 <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <p className="text-lg text-gray-600 mb-2">
-                  {searchQuery ? "პროდუქტი არ მოიძებნა" : "პროდუქტები არ არის"}
+                  {searchQuery ? "პოსტები არ მოიძებნა" : "პოსტები არ არის"}
                 </p>
                 {searchQuery && (
                   <button
