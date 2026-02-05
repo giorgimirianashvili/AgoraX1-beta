@@ -120,7 +120,7 @@ export default function RegisterPage() {
 
       console.log("res1", res1);
 
-      const data = await res2;
+      const data = res2;
 
       console.log("data", data);
 
@@ -136,7 +136,8 @@ export default function RegisterPage() {
           phone: "",
         });
         console.log(response.headers);
-        const headers = response.headers.get("ACCESS-TOKEN");
+        const headers = response.headers.get("identifier"); // FIXED ITTTTT
+        console.log("headers", headers);
         if (headers === null) {
           setIsError(true);
           setMessage("შიდა სერვერის პრობლემა!");

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   const response = NextResponse.json({ success: true });
-  const header0 = request.headers.get("access-token");
+  const header0 = request.headers.get("ACCESS-TOKEN");
   console.log("header0", header0);
   if (typeof header0 === "string") {
     response.cookies.set("Session-Token-0", header0, {

@@ -7,21 +7,34 @@ import Link from "next/link";
 import Footer from "../components/Footer";
 import { Search, X, Filter, SlidersHorizontal } from "lucide-react";
 
-// Mock product data - replace with actual API call
+// Mock product data shaped to match the Product interface
 const generateMockProducts = (count: number) => {
-  return Array.from({ length: count }, (_, index) => ({
-    id: index + 1,
-    title: `Product ${index + 1}`,
-    description: `This is a sample product description for product ${index + 1}. It showcases the product features and benefits.`,
-    price: Math.floor(Math.random() * 1000) + 100,
-    image: `https://picsum.photos/400/300?random=${index + 1}`,
-    category: ["ველოსიპედი", "ლაშქრობა", "კვადროციკლი", "თხილამურები"][
-      Math.floor(Math.random() * 4)
-    ],
-    rating: (Math.random() * 2 + 3).toFixed(1),
-    reviews: Math.floor(Math.random() * 500) + 10,
-    best_selling: [true, false][Math.floor(Math.random() * 2)],
-  }));
+  const categories = ["ველოსიპედი", "ლაშქრობა", "კვადროციკლი", "თხილამურები"];
+  return Array.from({ length: count }, (_, index) => {
+    const id = `${index + 1}`;
+    const name = `Product ${index + 1}`;
+    const category = categories[index % categories.length];
+    const price = Math.floor(Math.random() * 1000) + 100;
+    const rating = (Math.random() * 2 + 3).toFixed(1);
+    return {
+      id,
+      name,
+      description: `This is a sample product description for ${name}. It showcases the product features and benefits.`,
+      price,
+      images: [`https://picsum.photos/seed/${encodeURIComponent(name)}/800/600`],
+      owner: {
+        name: { name: ["Nino", "Giorgi", "Ana", "Luka"][index % 4], surname: "Tester" },
+        profilepic: "",
+        identifier: `author-${(index % 3) + 1}`,
+      },
+      category,
+      hash: `hash-${id}`,
+      best_selling: Math.random() > 0.7,
+      rating,
+      reviews: Math.floor(Math.random() * 500) + 10,
+      createdAt: new Date(Date.now() - index * 1000 * 60 * 60 * 24),
+    } as Product;
+  });
 };
 
 interface Product {
@@ -43,9 +56,13 @@ interface Product {
   createdAt: Date;
 }
 
-export default function FeedPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(false);
+interface FeedPageProps {
+  products?: Product[];
+}
+
+export default function FeedPage({ products: propProducts }: FeedPageProps) {
+  const [products, setProducts] = useState<Product[]>(propProducts || []);
+  const [loading, setLoading] = useState(!propProducts);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
   const [imageMap, setImageMap] = useState<{ [id: string]: string }>({});
@@ -53,28 +70,41 @@ export default function FeedPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
-    async function fetchfuckassproducts() {
-      fetch("/api/products")
-        .then((res) => res.json())
-        .then((data) => {
-          let productsArray = [];
-          if (Array.isArray(data)) {
-            console.log(data);
-            productsArray = data;
-          } else if (typeof data === "object" && data !== null) {
-            console.log(data);
-            productsArray = Object.values(data).flat();
-          }
-          setProducts(data);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.log("err", err);
-        });
+    // If products are passed via props, don't fetch from API
+    if (propProducts) {
+      setProducts(propProducts);
+      setLoading(false);
+      return;
     }
 
-    fetchfuckassproducts();
-  }, []);
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        const data = await res.json();
+        let productsArray: Product[] = [];
+        if (Array.isArray(data)) {
+          productsArray = data;
+        } else if (typeof data === "object" && data !== null) {
+          productsArray = Object.values(data).flat() as any[];
+        }
+
+        // If API returns nothing, fall back to generated mock products
+        if (!productsArray || productsArray.length === 0) {
+          productsArray = generateMockProducts(8);
+        }
+
+        setProducts(productsArray);
+      } catch (err) {
+        console.log("err", err);
+        // fallback to mock data on error
+        setProducts(generateMockProducts(8));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
+  }, [propProducts]);
 
   useEffect(() => {
     if (products.length === 0) return;
@@ -110,7 +140,6 @@ export default function FeedPage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Search is already handled by filteredProducts
   };
 
   const clearSearch = () => {
@@ -141,12 +170,10 @@ export default function FeedPage() {
                 className="relative max-w-3xl mx-auto"
               >
                 <div className="relative flex items-center bg-white rounded-2xl shadow-2xl overflow-hidden border-2 border-transparent focus-within:border-red-400 transition-all duration-300">
-                  {/* Search Icon */}
                   <div className="absolute left-4 text-gray-400 pointer-events-none">
                     <Search className="w-5 h-5" />
                   </div>
 
-                  {/* Input Field */}
                   <input
                     type="text"
                     value={searchQuery}
@@ -155,7 +182,6 @@ export default function FeedPage() {
                     className="w-full pl-12 pr-12 py-4 text-base md:text-lg text-gray-900 placeholder-gray-400 focus:outline-none bg-transparent"
                   />
 
-                  {/* Clear Button */}
                   {searchQuery && (
                     <button
                       type="button"
@@ -167,7 +193,6 @@ export default function FeedPage() {
                     </button>
                   )}
 
-                  {/* Search Button */}
                   <button
                     type="submit"
                     className="absolute right-0 h-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 md:px-8 py-4 font-semibold transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl"
@@ -177,7 +202,6 @@ export default function FeedPage() {
                   </button>
                 </div>
 
-                {/* Search Results Count */}
                 {searchQuery && (
                   <div className="mt-4 text-center">
                     <p className="text-white/90 text-sm">
@@ -247,21 +271,8 @@ export default function FeedPage() {
             {filteredProducts.map((product) => (
               <div
                 key={product.id}
-                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col md:flex-row overflow-hidden"
+                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col overflow-hidden"
               >
-                <div className="w-full md:w-1/3 h-64 md:h-auto bg-gray-200 flex-shrink-0">
-                  <img
-                    src={
-                      imageMap[product.id] ||
-                      product.images?.[0] ||
-                      `https://picsum.photos/400/300?random=${product.id}`
-                    }
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
@@ -315,10 +326,23 @@ export default function FeedPage() {
                     </Link>
                   </div>
                 </div>
+
+                {/* Image placed at the bottom to mimic a Reddit-style post */}
+                <div className="w-full h-64 bg-gray-200 flex-shrink-0">
+                  <img
+                    src={
+                      imageMap[product.id] ||
+                      product.images?.[0] ||
+                      `https://picsum.photos/400/300?random=${product.id}`
+                    }
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
               </div>
             ))}
 
-            {/* Loading State */}
             {loading && (
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -328,7 +352,6 @@ export default function FeedPage() {
               </div>
             )}
 
-            {/* End of Results */}
             {!hasMore && products.length > 0 && (
               <div className="text-center py-8">
                 <p className="text-gray-600">
