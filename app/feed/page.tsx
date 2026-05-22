@@ -5,17 +5,27 @@ import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Link from "next/link";
 import Footer from "../components/Footer";
-import { Search, X, Filter, SlidersHorizontal } from "lucide-react";
+import { Search, X, Filter, SlidersHorizontal, ThumbsUp, ThumbsDown, ShieldCheck, MessageCircle } from "lucide-react";
 
-// Mock product data shaped to match the Product interface
+// Long mock body text for text-only posts
+const MOCK_TEXT_POST_BODIES = [
+  `ველოსიპედი შესანიშნავ მდგომარეობაშია, ბოლო წელს შევიძინე მაგრამ ნაკლებად ვიყენებ. ყველა აქსესუარი და ორიგინალი საბურავები. იყიდება იმიტომ რომ ბინაში ადგილი არ მაქვს. შეგიძლიათ მოხვიდეთ ნახვაზე. ტექნიკური მდგომარეობა იდეალურია. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. ტექსტი კიდევ გრძელია რომ ვნახოთ როგორ იჭრება ინტერფეისი.`,
+  `გირჩევნიათ ლაშქრობა? ეს აღწერა მხოლოდ ტექსტია, ფოტოების გარეშე. პროდუქტი: ტანსაცმელი და ტურისტული ტ equipმენტი. ყველაფერი სუფთა და მუშა მდგომარეობაში. ფასი შეთანხმებით. დეტალური ინფორმაცია პირადი შეკითხვისას. This is a text-only post with no media attached. The description can be as long as the author wants. We will only show a portion of it in the feed so the layout stays clean and readable. Click through to see the full post.`,
+  `დიდი ტექსტი ტესტისთვის. ეს პოსტი არ შეიცავს სურათებს ან სხვა მედიას. აქ იქნება ძალიან გრძელი აღწერა: პირველი აბზაცი. მეორე აბზაცი იგივე თემის გაგრძელება. მესამე აბზაცი კიდევ მეტი ინფორმაციით. მეოთხე და მეხუთე აბზაცებიც. ზოგჯერ მომხმარებლები წერენ ნამდვილად გრძელ პოსტებს და ჩვენ უნდა ვაჩვენოთ მხოლოდ ნაწილი, რათა ფიდი არ გადაიტვირთოს. ბოლო წინადადებები აქ.`,
+];
+
+// Mock post/product data shaped to match the Product interface
 const generateMockProducts = (count: number) => {
   const categories = ["ველოსიპედი", "ლაშქრობა", "კვადროციკლი", "თხილამურები"];
-  return Array.from({ length: count }, (_, index) => {
-    const id = `${index + 1}`;
+  const withMedia = Array.from({ length: count }, (_, index) => {
+    const id = `img-${index + 1}`;
     const name = `Product ${index + 1}`;
     const category = categories[index % categories.length];
     const price = Math.floor(Math.random() * 1000) + 100;
     const rating = (Math.random() * 2 + 3).toFixed(1);
+    const likes = Math.floor(Math.random() * 400) + 5;
+    const dislikes = Math.floor(Math.random() * 30);
+    const authenticity = Math.floor(Math.random() * 35) + 65;
     return {
       id,
       name,
@@ -33,8 +43,34 @@ const generateMockProducts = (count: number) => {
       rating,
       reviews: Math.floor(Math.random() * 500) + 10,
       createdAt: new Date(Date.now() - index * 1000 * 60 * 60 * 24),
+      likes,
+      dislikes,
+      authenticity,
     } as Product;
   });
+  // Text-only posts (no media)
+  const textOnly: Product[] = MOCK_TEXT_POST_BODIES.map((body, index) => ({
+    id: `text-${index + 1}`,
+    name: `ტექსტური პოსტი ${index + 1}`,
+    description: body,
+    price: Math.floor(Math.random() * 500) + 50,
+    images: [],
+    owner: {
+      name: { name: ["ნინო", "გიორგი", "ანა"][index % 3], surname: "ტესტერი" },
+      profilepic: "",
+      identifier: `author-text-${index + 1}`,
+    },
+    category: categories[index % categories.length],
+    hash: `hash-text-${index + 1}`,
+    best_selling: index === 1,
+    rating: (Math.random() * 2 + 3).toFixed(1),
+    reviews: Math.floor(Math.random() * 100),
+    createdAt: new Date(Date.now() - (count + index) * 1000 * 60 * 60 * 24),
+    likes: Math.floor(Math.random() * 200) + 10,
+    dislikes: Math.floor(Math.random() * 15),
+    authenticity: Math.floor(Math.random() * 30) + 70,
+  }));
+  return [...withMedia, ...textOnly];
 };
 
 interface Product {
@@ -54,6 +90,18 @@ interface Product {
   rating: string;
   reviews: number;
   createdAt: Date;
+  likes?: number;
+  dislikes?: number;
+  authenticity?: number; // 0–100%
+}
+
+function formatTimeAgo(date: Date): string {
+  const sec = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (sec < 60) return "ახლახან";
+  if (sec < 3600) return `${Math.floor(sec / 60)} წუთის წინ`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)} საათის წინ`;
+  if (sec < 604800) return `${Math.floor(sec / 86400)} დღის წინ`;
+  return date.toLocaleDateString("ka-GE");
 }
 
 interface FeedPageProps {
@@ -127,6 +175,7 @@ export default function FeedPage({ products: propProducts }: FeedPageProps) {
   }, [products]);
 
   // Filter products based on search query
+  // Remember this code: it allows users to search for products by name, description, or category, and updates the displayed products in real-time as they type.
   const filteredProducts = useMemo(() => {
     if (!searchQuery.trim()) return products;
     const query = searchQuery.toLowerCase();
@@ -268,86 +317,117 @@ export default function FeedPage({ products: propProducts }: FeedPageProps) {
               </div>
             )}
 
-            {filteredProducts.map((product) => (
-              <div
-                key={product.id}
-                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col overflow-hidden"
-              >
-                <div className="p-6 flex flex-col flex-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
-                      {product.category}
+            {filteredProducts.map((product) => {
+              const likes = product.likes ?? 0;
+              const dislikes = product.dislikes ?? 0;
+              const authenticity = product.authenticity ?? 0;
+              const authorName = [product.owner.name.name, product.owner.name.surname].filter(Boolean).join(" ") || "Anonymous";
+              const hasMedia = product.images && product.images.length > 0;
+              return (
+                <article
+                  key={product.id}
+                  className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden flex"
+                >
+                  {/* Vote column (Reddit-style) */}
+                  <div className="flex flex-col items-center py-3 px-2 bg-gray-50/80 border-r border-gray-100 min-w-[52px]">
+                    <button type="button" className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-red-500 transition-colors" aria-label="Like">
+                      <ThumbsUp className="w-5 h-5" />
+                    </button>
+                    <span className="text-sm font-semibold text-gray-700 py-0.5 tabular-nums">
+                      {likes - dislikes}
                     </span>
-                    {product.best_selling && (
-                      <span className="text-xs font-semibold text-green-700 bg-green-100 px-2 py-1 rounded-full">
-                        Best Selling
+                    <button type="button" className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-blue-600 transition-colors" aria-label="Dislike">
+                      <ThumbsDown className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="flex-1 flex flex-col min-w-0">
+                    {/* Post header: author, time, flair */}
+                    <div className="px-4 pt-4 pb-1 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-medium text-gray-900">{authorName}</span>
+                      <span className="text-gray-400">·</span>
+                      <span className="text-gray-500">{formatTimeAgo(product.createdAt)}</span>
+                      <span className="text-gray-400">·</span>
+                      <span className="text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded">
+                        r/{product.category}
                       </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-2xl font-semibold text-gray-900 mb-2">
-                    {product.name}
-                  </h3>
-                  <p className="text-gray-600 text-base mb-4 line-clamp-3">
-                    {product.description}
-                  </p>
-
-                  <div className="flex items-center text-sm text-gray-500 mb-4">
-                    <div className="flex items-center">
-                      {[...Array(5)].map((_, i) => (
-                        <svg
-                          key={i}
-                          className={`w-4 h-4 ${
-                            i < Math.floor(parseFloat(product.rating))
-                              ? "text-yellow-400"
-                              : "text-gray-300"
-                          }`}
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                        >
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
+                      {product.best_selling && (
+                        <span className="text-green-700 bg-green-100 px-2 py-0.5 rounded text-xs font-medium">
+                          Best Selling
+                        </span>
+                      )}
                     </div>
-                    <span className="ml-2">
-                      {product.rating} ({product.reviews} reviews)
-                    </span>
-                  </div>
 
-                  <div className="flex justify-between items-center mt-auto">
-                    <span className="text-xl font-bold text-green-600">
-                      {product.price}₾
-                    </span>
-                    <Link
-                      href={`/products/${product.id}`}
-                      className="text-blue-600 font-semibold hover:underline"
-                    >
-                      ნახე დეტალურად →
-                    </Link>
-                  </div>
-                </div>
+                    {/* Title */}
+                    <h2 className="px-4 pt-1 pb-2 text-xl font-semibold text-gray-900 leading-tight">
+                      {product.name}
+                    </h2>
 
-                {/* Image placed at the bottom to mimic a Reddit-style post */}
-                <div className="w-full h-64 bg-gray-200 flex-shrink-0">
-                  <img
-                    src={
-                      imageMap[product.id] ||
-                      product.images?.[0] ||
-                      `https://picsum.photos/400/300?random=${product.id}`
-                    }
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            ))}
+                    {/* Image only when post has media */}
+                    {hasMedia && (
+                      <Link href={`/products/${product.id}`} className="block w-full focus:outline-none">
+                        <div className="w-full h-56 sm:h-72 bg-gray-100">
+                          <img
+                            src={
+                              imageMap[product.id] ||
+                              product.images?.[0] ||
+                              `https://picsum.photos/400/300?random=${product.id}`
+                            }
+                            alt={product.name}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                      </Link>
+                    )}
+
+                    {/* Body: for media posts short excerpt, for text-only posts show more but clamp long text */}
+                    <div className="px-4 py-3">
+                      <p
+                        className={`text-gray-600 text-sm ${hasMedia ? "line-clamp-2" : "line-clamp-8"}`}
+                        title={!hasMedia ? product.description : undefined}
+                      >
+                        {product.description}
+                      </p>
+                    </div>
+
+                    {/* Action bar: likes, dislikes, authenticity, view post, price */}
+                    <div className="px-4 pb-4 pt-1 flex flex-wrap items-center gap-4 text-sm text-gray-500 border-t border-gray-100 mt-auto">
+                      <span className="flex items-center gap-1">
+                        <ThumbsUp className="w-4 h-4 text-gray-400" />
+                        <span className="tabular-nums">{likes}</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <ThumbsDown className="w-4 h-4 text-gray-400" />
+                        <span className="tabular-nums">{dislikes}</span>
+                      </span>
+                      {authenticity > 0 && (
+                        <span className="flex items-center gap-1 text-emerald-600 font-medium" title="Authenticity">
+                          <ShieldCheck className="w-4 h-4" />
+                          <span>{authenticity}%</span>
+                        </span>
+                      )}
+                      <Link
+                        href={`/products/${product.id}`}
+                        className="flex items-center gap-1 text-blue-600 hover:underline font-medium ml-auto"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        ნახე პოსტი
+                      </Link>
+                      <span className="text-green-600 font-semibold tabular-nums">
+                        {product.price}₾
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
 
             {loading && (
               <div className="flex justify-center items-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                 <span className="ml-3 text-gray-600">
-                  იტვირთება მეტი პროდუქტი...
+                  იტვირთება მეტი პოსტი...
                 </span>
               </div>
             )}
@@ -355,7 +435,7 @@ export default function FeedPage({ products: propProducts }: FeedPageProps) {
             {!hasMore && products.length > 0 && (
               <div className="text-center py-8">
                 <p className="text-gray-600">
-                  პროდუქტების ნახვის ლიმიტი ამოიწურა
+                  პოსტების ნახვის ლიმიტი ამოიწურა
                 </p>
               </div>
             )}

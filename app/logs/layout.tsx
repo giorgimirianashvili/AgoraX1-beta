@@ -1,5 +1,10 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Navbar from "../components/Navbar";
+import { noIndexMetadata } from "../seo";
+
+// SEO: Logs are operational/private pages and should not appear in search results.
+export const metadata: Metadata = noIndexMetadata;
 
 export default function LogsLayout({
   children,

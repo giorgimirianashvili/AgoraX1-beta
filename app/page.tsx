@@ -1,11 +1,18 @@
-"use client"
+import type { Metadata } from "next";
 import Navbar from "./components/Navbar";
-import Sidebar from "./components/Sidebar";
 import HeroSection from "./components/HeroSection";
 import FeaturesSection from "./components/FeaturesSection";
 import StatsSection from "./components/StatsSection";
 import CTASection from "./components/CTASection";
 import Footer from "./components/Footer";
+import { createPageMetadata, siteConfig } from "./seo";
+
+// SEO: Homepage-specific metadata gives the landing page a focused search title and canonical URL.
+export const metadata: Metadata = createPageMetadata({
+  title: siteConfig.title,
+  description: siteConfig.description,
+  path: "/",
+});
 
 export default function Home() {
   return (
